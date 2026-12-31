@@ -4,7 +4,7 @@ import { Icon, Landscape, Piece } from './Artwork'
 import { library, movement, pathFor, type Topic } from './library'
 import './style.css'
 import { LessonPage } from './pages/LessonPage'
-import { pawn } from './lessons/fundamentals/pawn'
+import { pieceLessons } from './lessons/fundamentals'
 
 type NavProps = { path: Topic[], onNavigate?: () => void }
 
@@ -91,6 +91,7 @@ function App() {
   const main = useRef<HTMLElement>(null)
   const path = pathFor(hash)
   const topic = path[path.length - 1]
+  const lesson = pieceLessons[topic.id]
 
   useEffect(() => {
     const navigate = () => {
@@ -130,8 +131,8 @@ function App() {
           {path.map(item => item === topic ? <span key={item.id}>{item.title}</span>
             : <a key={item.id} href={'#' + item.id}>{item.title}<Icon name="chevron" /></a>)}
         </div>
-        {topic.children ? <Overview topic={topic} /> : topic.id === 'pawn'
-          ? <LessonPage lesson={pawn} portrait={topic.id} /> : <Preview topic={topic} />}
+        {topic.children ? <Overview topic={topic} /> : lesson
+          ? <LessonPage key={topic.id} lesson={lesson} portrait={topic.id} /> : <Preview topic={topic} />}
         <footer><a href="https://github.com/mdaugherty112/ChessNerd">GitHub</a>
           <a href="./notices.txt">Third-party notices</a></footer>
       </main>

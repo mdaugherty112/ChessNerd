@@ -10,7 +10,7 @@ Each milestone has its own worktree and pull request. Start dependent work from 
 2. **Rules and board (Phase 1.2)** — The Pawn example introduces legal movement, captures, promotion, castling, en passant, FEN loading from lesson data, SAN, flipping, reset, numbered history and playback.
 3. **Annotations** — Verify contextual teaching overlays, accessible descriptions, right-click and touch gestures, color selection and clearing user marks.
 4. **Lesson engine** — Extend the Pawn example with Learn, Practice and Challenge and verify feedback against the current position.
-5. **Piece fundamentals** — Teach movement and capturing for each of the six pieces with original examples and exercises.
+5. **Piece fundamentals (Phase 1.6)** — Teach movement, restrictions and capturing for all six pieces with original examples and exercises. Support independent practice positions and multiple accepted moves.
 6. **Notation and classifications** — Cover all five notation topics. Distinguish standard symbols from nine manually authored ChessNerd categories with original icons.
 7. **Acceptance** — Check keyboards, screen readers, browsers, small screens, deployment and asset records across the complete experience.
 
