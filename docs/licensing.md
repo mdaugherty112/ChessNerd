@@ -4,7 +4,7 @@ Before adding an asset, font, image, audio file, library, or other third-party m
 
 ## Current inventory
 
-The piece silhouettes, landscape, navigation icons and short descriptions are original ChessNerd work under the repository MIT license. The app uses system fonts. Chess.com pieces, textures, lesson text and other unverified assets are excluded until explicit redistribution rights are documented. This includes embedded images, previews and test fixtures.
+The piece silhouettes, landscape, navigation icons and short descriptions are original ChessNerd work under the repository MIT license. The twelve ChessNerd Classic playing-piece SVGs in `site/src/components/board/pieces/classic/` are extracted from the existing original renderer. The wood-grain and linen textures are original CSS patterns. Empires of Stone and Brains vs. Brawn are registered as planned collections pending supplied and verified assets. The app uses system fonts. Chess.com pieces, textures, lesson text and other unverified assets are excluded until explicit redistribution rights are documented. This includes embedded images, previews and test fixtures.
 
 | Package | Version | Use | License |
 | --- | --- | --- | --- |

@@ -10,7 +10,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme=light]) { color-scheme: dark; }
 }
-:root {
+:root, .appearance-preview {
   --bg: light-dark(#f6f8f6, #101917);
   --paper: light-dark(white, #192521);
   --text: light-dark(#182d29, #eef7f2);
