@@ -1,0 +1,80 @@
+.lesson-heading, .turn, .guide-label, .playback {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lesson-heading { margin: 0 0 20px; }
+.lesson-heading h1 { margin: 0; font-size: clamp(30px, 3.5vw, 46px); }
+.lesson-heading .portrait { width: 46px; height: 46px; }
+.turn {
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--paper);
+  padding: 8px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 30px;
+  gap: 7px;
+}
+.turn::before { content: ""; width: 12px; height: 12px; border: 1px solid #24322f; border-radius: 50%; background: white; }
+.turn.b::before { background: #24322f; border-color: #91a29a; }
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(286px, 1fr);
+  gap: clamp(18px, 2.2vw, 32px);
+  align-items: start;
+}
+.play-area { width: min(100%, max(450px, 100dvh - 306px)); justify-self: center; }
+.panel, .playback {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  box-shadow: 0 2px 4px #112f240a;
+}
+.playback { padding: 5px; margin-top: 12px; gap: 2px; }
+.playback button { flex: 1; min-width: 0; }
+.playback button:disabled { opacity: .32; cursor: default; background: transparent; }
+.playback button:nth-child(5) { border-left: 1px solid var(--rule); border-radius: 0 8px 8px 0; }
+.playback svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lesson-side { display: grid; min-width: 0; gap: 16px; }
+.guide { padding: clamp(17px, 1.7vw, 26px); }
+.guide-label { font-size: 14px; gap: 8px; font-weight: 650; color: var(--accent); }
+.guide-label span { margin-left: auto; font-variant-numeric: tabular-nums; }
+.guide progress {
+  display: block;
+  width: 100%;
+  height: 5px;
+  margin-top: 14px;
+  appearance: none;
+  border: 0;
+  border-radius: 4px;
+  background: var(--tint);
+  overflow: hidden;
+}
+.guide progress::-webkit-progress-bar { background: var(--tint); }
+.guide progress::-webkit-progress-value { background: var(--accent); }
+.guide progress::-moz-progress-bar { background: var(--accent); }
+.guide h2 { font-size: 22px; margin: 16px 0 8px; }
+.guide p { color: var(--muted); font-size: 15px; line-height: 1.6; }
+.guide .prompt { font-weight: 650; color: var(--text); margin-top: 14px; }
+.guide button { background: var(--accent); color: var(--paper); margin-top: 18px; font-size: 15px; font-weight: 650; width: 100%; }
+.guide button:hover { filter: brightness(1.12); }
+.history { overflow: hidden; }
+.history h2 { font-size: 18px; margin: 15px 20px; }
+.history div { position: relative; overflow-y: auto; max-height: 220px; }
+.history table { border-spacing: 0; width: 100%; text-align: center; font-size: 14px; table-layout: fixed; }
+.history th { color: var(--muted); font-weight: 600; padding: 7px 0; }
+.history thead { background: var(--bg); }
+.history th:first-child { width: 20%; }
+.history td { padding: 3px; }
+.history button { width: 100%; min-height: 36px; border-radius: 7px; font-weight: 550; }
+.history [aria-current] { background: var(--tint); color: var(--accent); }
+.history p { padding: 22px 8px; text-align: center; color: var(--muted); font-size: 14px; }
+@media (max-width: 760px) {
+  .workspace { grid-template-columns: 1fr; }
+  .lesson-heading { margin: 14px 0; gap: 8px; }
+  .turn { font-size: 12px; padding: 6px 10px; }
+  .lesson-heading .portrait { width: 34px; height: 34px; }
+  .play-area { width: 100%; }
+  .playback { margin-top: 8px; }
+}
