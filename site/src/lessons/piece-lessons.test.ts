@@ -1,7 +1,7 @@
 import { Chess } from 'chess.js'
 import { assert, expect, test } from 'vitest'
 import { pieces } from '../library'
-import { positionFromFen, type Move } from '../chess/rules'
+import { positionFromFen, type Move, type Square } from '../chess/rules'
 import type { Annotations } from '../components/board/InstructionalOverlay'
 import { pieceLessons } from './fundamentals'
 import { advance, attempt, begin, jump, learnView, nextExercise, previous, practiceView } from './lesson'
@@ -99,6 +99,56 @@ test('every movement topic has an interactive lesson with the correct title', ()
   for (const piece of pieces) expect(pieceLessons[piece.id]?.title).toBe(piece.title)
 })
 
+test('introductory diagrams contain only the subject and show its complete geometric movement', () => {
+  const expected = {
+    knight: { type: 'n', ends: ['b3', 'b5', 'c2', 'c6', 'e2', 'e6', 'f3', 'f5'], count: 8 },
+    bishop: { type: 'b', ends: ['a1', 'a7', 'g1', 'h8'], count: 13 },
+    rook: { type: 'r', ends: ['a4', 'd1', 'd8', 'h4'], count: 14 },
+    queen: { type: 'q', ends: ['a1', 'a4', 'a7', 'd1', 'd8', 'g1', 'h4', 'h8'], count: 27 },
+    king: { type: 'k', ends: ['c3', 'c4', 'c5', 'd3', 'd5', 'e3', 'e4', 'e5'], count: 8 },
+    pawn: { type: 'p', ends: ['d3', 'e4', 'f3'], count: 4 },
+  }
+  for (const [id, { type, ends, count }] of Object.entries(expected)) {
+    const lesson = pieceLessons[id]!
+    const state = begin(lesson, 'learn')
+    assert(state.mode === 'learn')
+    const frame = learnView(lesson, state).frame!
+    const origin = id === 'pawn' ? 'e2' : 'd4'
+    expect([...frame.diagram!.pieces]).toEqual([[origin, { type, color: 'w' }]])
+    const arrows = frame.annotations!.arrows!
+    expect(arrows.map(arrow => arrow.to).sort()).toEqual(ends)
+    expect(arrows.every(arrow => arrow.from === origin)).toBe(true)
+    expect(Object.keys(frame.annotations!.squares!)).toHaveLength(count)
+    if (id === 'pawn') {
+      expect(frame.annotations!.squares).toEqual({ e3: 'green', e4: 'green', d3: 'red', f3: 'red' })
+      expect(arrows.map(arrow => arrow.color)).toEqual(['green', 'red', 'red'])
+    } else {
+      expect(Object.values(frame.annotations!.squares!).every(color => color === 'green')).toBe(true)
+      // Independently derive the complete square pattern by coordinate differences.
+      const fromFile = file(origin)
+      const fromRank = rank(origin)
+      const destinations = [...'abcdefgh'].flatMap(f => [...'12345678'].map(r => f + r as Square)).filter(square => {
+        const x = Math.abs(file(square) - fromFile)
+        const y = Math.abs(rank(square) - fromRank)
+        if (x + y === 0) return false
+        if (id === 'knight') return x * y === 2
+        if (id === 'king') return Math.max(x, y) === 1
+        if (id === 'bishop') return x === y
+        if (id === 'rook') return x === 0 || y === 0
+        return x === y || x === 0 || y === 0
+      })
+      expect(Object.keys(frame.annotations!.squares!).sort()).toEqual(destinations.sort())
+    }
+    expect(attempt(lesson, state, state.session.position.legal[0].uci)).toBe(state)
+    const next = advance(lesson, state)
+    expect(next.session).toBe(state.session)
+    expect(learnView(lesson, next).frame?.diagram).toBeUndefined()
+    expect(previous(lesson, next)).toEqual(state)
+    expect(begin(lesson, 'practice').session.position.legal.length).toBeGreaterThan(0)
+  }
+  expect(() => positionFromFen('8/8/8/8/3N4/8/8/8 w - - 0 1')).toThrow()
+})
+
 for (const [id, objectiveChecks] of Object.entries(objectives)) {
   const lesson = pieceLessons[id]!
   assert('sections' in lesson)
@@ -109,7 +159,9 @@ for (const [id, objectiveChecks] of Object.entries(objectives)) {
     for (const section of lesson.sections) {
       let position = validatePosition(section.startingFen)
       for (const step of section.steps) {
-        for (const frame of step.explanations) validateMarks(position.fen, frame.annotations)
+        for (const frame of step.explanations) {
+          if (!frame.diagram) validateMarks(position.fen, frame.annotations)
+        }
         const move = position.legal.find(move => move.uci === step.uci)
         assert(move, section.title + ': ' + step.uci)
         position = validatePosition(move.after)

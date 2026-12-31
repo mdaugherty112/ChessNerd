@@ -18,6 +18,7 @@ test('Pawn lesson, alternative moves and playback stay synchronized', async ({ p
   await page.reload()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pawn')
   const history = page.getByRole('table')
+  await page.getByRole('button', { name: 'Next Explanation' }).click()
   await expect(page.locator('.square')).toHaveCount(64)
   await square(page, 'e2').click()
   await expect(square(page, 'e4')).toHaveAccessibleName(/legal destination/)
@@ -46,7 +47,7 @@ test('Pawn lesson, alternative moves and playback stay synchronized', async ({ p
   await expect(page.getByText('Free play')).toBeVisible()
   await expect(history.getByRole('button')).toHaveCount(2)
   await page.getByRole('button', { name: 'Return to example' }).click()
-  await page.getByRole('button', { name: 'Next Move', exact: true }).click()
+  await page.getByRole('region', { name: 'Lesson guide' }).getByRole('button', { name: 'Next Move', exact: true }).click()
   await expect(history.locator('[aria-current]')).toHaveText('d5')
   await page.getByRole('button', { name: 'Reset board' }).click()
   await expect(history.getByRole('button')).toHaveCount(0)
@@ -55,6 +56,7 @@ test('Pawn lesson, alternative moves and playback stay synchronized', async ({ p
 
 test('keyboard motion follows the flipped board', async ({ page }) => {
   await page.goto('./#pawn')
+  await page.getByRole('button', { name: 'Next Explanation' }).click()
   await page.getByRole('button', { name: 'Flip board' }).click()
   await expect(page.locator('.square').first()).toHaveAttribute('data-square', 'h1')
   await square(page, 'e2').press('Enter')
@@ -70,6 +72,7 @@ test('promotion can be cancelled or completed as an underpromotion', async ({ pa
   preferences.appearance.labels = true
   await page.addInitScript(({ key, value }) => localStorage.setItem(key, JSON.stringify(value)), { key: preferenceKey, value: preferences })
   await page.goto('./#pawn')
+  await page.getByRole('button', { name: 'Next Explanation' }).click()
   for (const uci of ['a2a4','h7h5','a4a5','h5h4','a5a6','h4h3','a6b7','h3g2','b7a8']) {
     await clickMove(page, uci)
   }
@@ -91,6 +94,7 @@ for (const width of [320, 390, 820]) {
     test.use({ hasTouch: true, viewport: { width, height: 880 }, colorScheme: 'dark' })
     test('touch moves and flipped drag', async ({ page }, info) => {
       await page.goto('./#pawn')
+      await page.getByRole('button', { name: 'Next Explanation' }).tap()
       await square(page, 'e2').tap()
       await square(page, 'e4').tap()
       await page.getByRole('button', { name: 'Flip board' }).tap()
@@ -133,6 +137,7 @@ for (const width of [320, 390, 820]) {
 
 test('castling and en passant update both affected pieces', async ({ page }) => {
   await page.goto('./#pawn')
+  await page.getByRole('button', { name: 'Next Explanation' }).click()
   for (const move of ['e2e4','a7a6','e4e5','d7d5']) await clickMove(page, move)
   await square(page, 'e5').click()
   await expect(square(page, 'd6')).toHaveAccessibleName(/legal capture/)
@@ -140,6 +145,7 @@ test('castling and en passant update both affected pieces', async ({ page }) => 
   await expect(square(page, 'd5')).toHaveAccessibleName(/empty/)
   await expect(square(page, 'd6')).toHaveAccessibleName(/White pawn/)
   await page.getByRole('button', { name: 'Reset board' }).click()
+  await page.getByRole('button', { name: 'Next Explanation' }).click()
   for (const move of ['e2e4','e7e5','g1f3','b8c6','f1c4','g8f6','e1g1']) await clickMove(page, move)
   await expect(square(page, 'g1')).toHaveAccessibleName(/White king/)
   await expect(square(page, 'f1')).toHaveAccessibleName(/White rook/)
@@ -153,6 +159,7 @@ test('Learn steps reverse the threat without adding a move and restore it on nav
   const arrow = page.locator('.arrows')
   const history = page.getByRole('table')
   const yellow = page.locator('.square:has(.previous-square)')
+  await action('Next Explanation')
   await expect(arrow).toHaveAccessibleName('green arrow from e2 to e4')
   await expect(square(page, 'e4')).toHaveAccessibleName(/highlighted green/)
   await action('Next Move')
@@ -193,7 +200,7 @@ test('Learn steps reverse the threat without adding a move and restore it on nav
   await action('Next Move')
   await expect(guide.getByText('Start Practice')).toBeVisible()
   await action('Replay Lesson')
-  await expect(arrow).toHaveAccessibleName('green arrow from e2 to e4')
+  await expect(arrow).toHaveAccessibleName('green arrow from e2 to e4, red arrow from e2 to d3, red arrow from e2 to f3')
   await expect(yellow).toHaveCount(0)
   await expect(history.getByRole('button')).toHaveCount(0)
 })
@@ -204,7 +211,7 @@ test('Practice accepts only requested moves, supports retries and ends with a fr
   const action = (name: string) => guide.getByRole('button', { name }).click()
   const progress = page.getByRole('progressbar')
   const arrow = page.locator('.arrows')
-  for (const name of ['Next Move', 'Next Move', 'Next Explanation', 'Next Move', 'Start Practice']) {
+  for (const name of ['Next Explanation', 'Next Move', 'Next Move', 'Next Explanation', 'Next Move', 'Start Practice']) {
     await action(name)
   }
   await expect(progress).toHaveAttribute('value', '0')
@@ -242,5 +249,5 @@ test('Practice accepts only requested moves, supports retries and ends with a fr
   await expect(page.locator('.previous-square')).toHaveCount(0)
   await expect(guide).not.toContainText('Correct')
   await action('Back to Learn')
-  await expect(arrow).toHaveAccessibleName('green arrow from e2 to e4')
+  await expect(arrow).toHaveAccessibleName('green arrow from e2 to e4, red arrow from e2 to d3, red arrow from e2 to f3')
 })

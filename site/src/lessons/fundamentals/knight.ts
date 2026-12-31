@@ -1,4 +1,5 @@
 import type { SectionLesson } from '../lesson'
+import { movementOverview } from './overview'
 
 export const knight: SectionLesson = {
   title: 'Knight',
@@ -9,17 +10,9 @@ export const knight: SectionLesson = {
       steps: [{
         uci: 'd4f5',
         explanations: [
-          {
-            title: 'Two squares and one square',
-            text: 'A knight moves two squares along a rank or file, then one square at a right angle. The eight green destinations are possible from d4. The L-shaped arrows show the shape of a jump directly to each landing square.',
-            annotations: {
-              squares: { b3: 'green', b5: 'green', c2: 'green', c6: 'green', e2: 'green', e6: 'green', f3: 'green', f5: 'green' },
-              arrows: [
-                { from: 'd4', to: 'b5', color: 'green', shape: 'knight' },
-                { from: 'd4', to: 'e6', color: 'green', shape: 'knight' },
-              ],
-            },
-          },
+          movementOverview('n',
+            'A knight jumps two squares along a rank or file and one square at a right angle. From d4 it has eight possible landing squares, all of the opposite color. The arrows illustrate the shape of each jump.',
+            (['b3', 'b5', 'c2', 'c6', 'e2', 'e6', 'f3', 'f5'] as const).map(square => [square])),
           {
             title: 'Try the L shape',
             text: 'A straight or diagonal step to a nearby square is illegal. Watch the knight move two files right and one rank up to f5.',

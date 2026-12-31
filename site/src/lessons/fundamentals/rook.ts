@@ -1,14 +1,18 @@
 import type { SectionLesson } from '../lesson'
+import { movementOverview, straightRays } from './overview'
 
 export const rook: SectionLesson = {
   title: 'Rook',
   sections: [
     {
-      title: 'Along ranks',
+      title: 'Ranks and files',
       startingFen: '7k/8/8/8/3R4/8/8/K7 w - - 0 1',
       steps: [{
         uci: 'd4g4',
         explanations: [
+          movementOverview('r',
+            'A rook slides horizontally along ranks and vertically along files. On an empty board it can reach any highlighted square in all four directions, stopping anywhere along an arrow.',
+            straightRays),
           {
             title: 'Move sideways along a rank',
             text: 'A rook can slide any number of empty squares horizontally or vertically. On rank 4 it may travel left or right, but it cannot move diagonally.',

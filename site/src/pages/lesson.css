@@ -17,6 +17,7 @@
   gap: 7px;
 }
 .turn::before { content: ""; width: 12px; height: 12px; border: 1px solid #24322f; border-radius: 50%; background: white; }
+.turn.diagram::before { display: none; }
 .turn.b::before { background: #24322f; border-color: #91a29a; }
 .workspace {
   display: grid;

@@ -22,18 +22,21 @@ export function LessonPage({ lesson, portrait, appearance }: { lesson: Lesson, p
   const onSeek = state.mode === 'learn' ? (ply: number) => setState(jump(state, ply)) : undefined
   const reset = () => setState(begin(lesson, state.mode))
   const move = (uci: string) => setState(current => attempt(lesson, current, uci))
+  const diagram = learn?.frame?.diagram
   const annotations = state.mode === 'practice' && state.hint ? practice?.annotations : learn?.frame?.annotations
 
   return <article className="lesson">
     <div className="lesson-heading">
       <span className="portrait"><Piece id={portrait} /></span>
       <h1>{lesson.title}</h1>
-      <span className={'turn ' + position.turn} role="status">{position.status}</span>
+      <span className={'turn ' + (diagram ? 'diagram' : position.turn)} role="status">
+        {diagram ? 'Movement diagram' : position.status}
+      </span>
     </div>
     <div className="workspace">
       <div className="play-area" ref={playArea}>
-        <Chessboard appearance={appearance} position={position} last={last} flipped={flipped} instructional={annotations}
-          onMove={locked ? undefined : move}
+        <Chessboard appearance={appearance} position={diagram ?? position} last={diagram ? undefined : last} flipped={flipped} instructional={annotations}
+          onMove={diagram || locked ? undefined : move}
           onIllegalMove={state.mode === 'practice' && !locked ? () => setState(current =>
             current.mode === 'practice' ? { ...current, feedback: 'illegal' } : current) : undefined} />
         <PlaybackControls cursor={cursor} count={moves.length} onSeek={onSeek}

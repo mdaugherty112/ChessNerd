@@ -5,7 +5,8 @@ import { advance, attempt, begin, jump, learnView, previous, type Lesson } from 
 test('two explanations share the d5 position and the capture clears both', () => {
   const initial = begin(pawn, 'learn')
   assert(initial.mode === 'learn')
-  const threat = advance(pawn, advance(pawn, initial))
+  const playable = advance(pawn, initial)
+  const threat = advance(pawn, advance(pawn, playable))
   const capture = advance(pawn, threat)
   expect(capture.session).toBe(threat.session)
   const { moves, position } = threat.session

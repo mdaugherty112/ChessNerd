@@ -1,14 +1,18 @@
 import type { SectionLesson } from '../lesson'
+import { movementOverview, straightRays, diagonalRays } from './overview'
 
 export const queen: SectionLesson = {
   title: 'Queen',
   sections: [
     {
-      title: 'Straight movement',
+      title: 'Straight and diagonal movement',
       startingFen: '8/7k/8/8/3Q4/8/8/K7 w - - 0 1',
       steps: [{
         uci: 'd4d6',
         explanations: [
+          movementOverview('q',
+            'A queen slides along ranks, files and diagonals in all eight directions. On an empty board she can stop at any highlighted square along an arrow.',
+            [...straightRays, ...diagonalRays]),
           {
             title: 'Move like a rook',
             text: 'A queen can slide any number of squares along a clear rank or file. From d4 she can move sideways or vertically.',
