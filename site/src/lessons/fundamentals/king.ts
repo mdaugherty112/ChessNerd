@@ -1,4 +1,5 @@
 import type { SectionLesson } from '../lesson'
+import { movementOverview, straightRays, diagonalRays } from './overview'
 
 export const king: SectionLesson = {
   title: 'King',
@@ -9,17 +10,13 @@ export const king: SectionLesson = {
       steps: [{
         uci: 'd4e5',
         explanations: [
+          movementOverview('k',
+            'A king normally moves one square in any of the eight directions. These are its geometric destinations. In a game the king may only move to a safe square.',
+            [...straightRays, ...diagonalRays].map(ray => [ray[0]])),
           {
             title: 'Step to a neighbor',
-            text: 'The king can move one square in any direction: horizontally, vertically or diagonally, provided the destination is safe. Longer moves belong to other pieces.',
-            annotations: {
-              squares: { c3: 'green', c4: 'green', c5: 'green', d3: 'green', d5: 'green', e3: 'green', e4: 'green', e5: 'green' },
-              arrows: [
-                { from: 'd4', to: 'c4', color: 'green' },
-                { from: 'd4', to: 'd5', color: 'green' },
-                { from: 'd4', to: 'e5', color: 'green' },
-              ],
-            },
+            text: 'Watch the king step diagonally from d4 to e5, a safe neighboring square in this position.',
+            annotations: { squares: { e5: 'green' }, arrows: [{ from: 'd4', to: 'e5', color: 'green' }] },
           },
         ],
       }],

@@ -10,6 +10,18 @@ export const pawn: Lesson = {
       objective: 'Move White’s pawn on e2 forward two squares.',
       hint: 'Move the white pawn from e2 to e4.',
       explanations: [{
+        title: 'Movement overview',
+        text: 'A white pawn moves toward rank 8; a black pawn moves toward rank 1. A pawn moves one square forward if it is empty. From its starting rank (2 for White, 7 for Black), it may move two squares if both are empty. The red squares show ordinary captures, which require an opposing piece one square diagonally forward. En passant is a special capture.',
+        diagram: { kind: 'diagram', pieces: new Map([['e2', { type: 'p', color: 'w' }]]) },
+        annotations: {
+          squares: { e3: 'green', e4: 'green', d3: 'red', f3: 'red' },
+          arrows: [
+            { from: 'e2', to: 'e4', color: 'green' },
+            { from: 'e2', to: 'd3', color: 'red' },
+            { from: 'e2', to: 'f3', color: 'red' },
+          ],
+        },
+      }, {
         title: 'Moving forward',
         text: 'A pawn moves one square forward. From its starting square it can move two if both squares are empty. Watch White move from e2 to e4.',
         annotations: { squares: { e4: 'green' }, arrows: [{ from: 'e2', to: 'e4', color: 'green' }] },

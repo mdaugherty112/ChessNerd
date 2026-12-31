@@ -186,6 +186,7 @@ test('free play and king safety preserve the active section', async ({ page }) =
   await page.goto('./#king')
   const guide = page.getByRole('region', { name: 'Lesson guide' })
   const action = (name: string) => guide.getByRole('button', { name, exact: true })
+  await action('Next Explanation').click()
   await action('Next Move').click()
   await action('Next Section').click()
   await action('Next Move').click()

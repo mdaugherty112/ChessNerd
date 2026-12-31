@@ -1,4 +1,5 @@
 import type { SectionLesson } from '../lesson'
+import { movementOverview, diagonalRays } from './overview'
 
 export const bishop: SectionLesson = {
   title: 'Bishop',
@@ -9,17 +10,13 @@ export const bishop: SectionLesson = {
       steps: [{
         uci: 'd4g7',
         explanations: [
+          movementOverview('b',
+            'A bishop slides along any of the four diagonals. On an empty board it can reach any highlighted square, all the way to the edge. It can stop on any square along an arrow.',
+            diagonalRays),
           {
             title: 'Slide along a diagonal',
-            text: 'A bishop moves any number of squares diagonally along an unobstructed path. It cannot move along a rank or file. From d4, g7 is three diagonal steps away.',
-            annotations: {
-              squares: { g7: 'green', a7: 'green', g1: 'green' },
-              arrows: [
-                { from: 'd4', to: 'g7', color: 'green' },
-                { from: 'd4', to: 'a7', color: 'green' },
-                { from: 'd4', to: 'g1', color: 'green' },
-              ],
-            },
+            text: 'Watch the bishop move from d4 to g7, three diagonal steps along a clear path.',
+            annotations: { squares: { g7: 'green' }, arrows: [{ from: 'd4', to: 'g7', color: 'green' }] },
           },
         ],
       }],

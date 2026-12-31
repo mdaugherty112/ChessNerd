@@ -62,9 +62,9 @@
   font: 800 clamp(8px, 1.9cqw, 12px)/1.2 system-ui;
 }
 .playing-piece.b .piece-id { background: #24322f; color: #fff; border-color: #fff; }
-.square .playing-piece { z-index: 1; }
+.square .playing-piece { z-index: 5; }
 .square.dragging .playing-piece { opacity: .35; }
-.drag-piece { position: absolute; width: 12.5%; aspect-ratio: 1; transform: translate(-50%,-50%); z-index: 5; pointer-events: none; display: grid; place-items: center; }
+.drag-piece { position: absolute; width: 12.5%; aspect-ratio: 1; transform: translate(-50%,-50%); z-index: 6; pointer-events: none; display: grid; place-items: center; }
 .drag-piece .playing-piece { width: 100%; height: 100%; filter: drop-shadow(0 4px 3px #0005); }
 .square span { position: absolute; pointer-events: none; }
 .previous-square { inset: 0; background: var(--last-move); box-shadow: inset 0 0 0 2px #6f5900; }

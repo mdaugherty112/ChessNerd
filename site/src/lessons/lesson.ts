@@ -1,10 +1,12 @@
 import { play, seek, start, type Session } from '../chess/session'
+import type { InstructionalDiagram } from '../chess/diagram'
 import type { Annotations } from '../components/board/InstructionalOverlay'
 
 export type Explanation = {
   title: string
   text: string
   annotations?: Annotations
+  diagram?: InstructionalDiagram
 }
 
 export type Demonstration = {
@@ -119,7 +121,9 @@ function playLearnMove(state: Learn, uci: string): Learn {
 
 export function attempt(lesson: Lesson, state: LessonState, uci: string): LessonState {
   const { session } = state
-  if (state.mode === 'learn') return playLearnMove(state, uci)
+  if (state.mode === 'learn') {
+    return learnView(lesson, state).frame?.diagram ? state : playLearnMove(state, uci)
+  }
 
   const view = practiceView(lesson, state)
   if (view.solved || view.complete) return state

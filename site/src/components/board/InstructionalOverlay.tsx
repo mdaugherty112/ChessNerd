@@ -1,4 +1,4 @@
-import type { Square } from '../../chess/rules'
+import type { Piece, Square } from '../../chess/rules'
 import type { AnnotationAppearance } from '../../appearance'
 
 type Color = 'green' | 'red'
@@ -26,47 +26,81 @@ export function knightBend(from: Point, to: Point): Point | undefined {
   return undefined
 }
 
-function AngularArrow({ from, bend, to, color }: {
-  from: Point
-  bend: Point
-  to: Point
-  color: Color
-}) {
-  const first: Point = [Math.sign(bend[0] - from[0]), Math.sign(bend[1] - from[1])]
-  const last: Point = [Math.sign(to[0] - bend[0]), Math.sign(to[1] - bend[1])]
-  const start: Point = [from[0] + first[0] * 25, from[1] + first[1] * 25]
-  const tip: Point = [to[0] - last[0] * 21, to[1] - last[1] * 21]
-  const base: Point = [tip[0] - last[0] * 28, tip[1] - last[1] * 28]
-  const shaft = `M${start.join(' ')} L${bend.join(' ')} L${base.join(' ')}`
-  const angle = Math.atan2(last[1], last[0]) * 180 / Math.PI
-  return <g className={color} data-shape="angular" data-bend={bend.join(',')}>
-    <path d={shaft} fill="none" stroke="#fff" strokeWidth={18} />
-    <path d={shaft} fill="none" stroke="currentColor" strokeWidth={14} />
-    <path transform={`translate(${tip.join(' ')}) rotate(${angle})`} d="M-28 -18 L0 0 L-28 18Z" />
+type Branch = { arrow: InstructionalArrow, side: -1 | 1, tip: number }
+type KnightGroup = { origin: Point, bend: Point, angle: number, branches: Branch[] }
+
+// Trace the outside of the entire stem and its branches as one closed shape.
+// This produces one outline, including both arrowheads, at the T or L junction.
+function AngularArrows({ group }: { group: KnightGroup }) {
+  const { origin, bend, angle, branches } = group
+  const negative = branches.find(branch => branch.side === -1)
+  const positive = branches.find(branch => branch.side === 1)
+  function head(branch: Branch) {
+    const tip = branch.side * branch.tip
+    const base = branch.side * (branch.tip - 28)
+    return `V${base} H${200 + branch.side * 18} L200 ${tip} L${200 - branch.side * 18} ${base} H${200 - branch.side * 7}`
+  }
+  const outline = [
+    'M25 -7 H193',
+    negative ? head(negative) : 'H207',
+    positive ? head(positive) + ' V7' : 'V7',
+    'H25 Z',
+  ].join(' ')
+  const color = branches[0].arrow.color
+  return <g className={color} data-shape="angular" data-bend={bend.join(',')}
+    data-destinations={branches.map(branch => branch.arrow.to).join(' ')}
+    transform={`translate(${origin.join(' ')}) rotate(${angle})`}>
+    <path d={outline} />
+    {branches.filter(branch => branch.arrow.color !== color).map(branch => {
+      // When a stem leads to both a move and a capture, keep a single outline
+      // and color the divergent branch independently.
+      const edge = branch.side * 7
+      const start = 200 + branch.side * 7
+      return <path key={branch.arrow.to} className={branch.arrow.color} fill="currentColor" stroke="none"
+        d={`M${start} ${edge} ${head(branch)} V${edge} Z`} />
+    })}
   </g>
 }
 
-export function InstructionalOverlay({ arrows, flipped, knightArrows = 'angular' }: {
+export function InstructionalOverlay({ arrows, flipped, pieces, knightArrows = 'angular' }: {
   arrows: InstructionalArrow[]
   flipped: boolean
+  pieces: ReadonlyMap<Square, Piece>
   knightArrows?: AnnotationAppearance['knightArrows']
 }) {
+  const groups = new Map<string, KnightGroup>()
+  const straight: InstructionalArrow[] = []
+  for (const arrow of arrows) {
+    if (arrow.from === arrow.to) continue
+    const origin = center(arrow.from, flipped)
+    const destination = center(arrow.to, flipped)
+    const bend = arrow.shape === 'knight' && knightArrows === 'angular' ? knightBend(origin, destination) : undefined
+    if (!bend) {
+      straight.push(arrow)
+      continue
+    }
+    const dx = (bend[0] - origin[0]) / 200
+    const dy = (bend[1] - origin[1]) / 200
+    const side = dx * (destination[1] - bend[1]) - dy * (destination[0] - bend[0]) > 0 ? 1 : -1
+    const key = arrow.from + ':' + bend.join(',')
+    const group = groups.get(key) ?? { origin, bend, angle: Math.atan2(dy, dx) * 180 / Math.PI, branches: [] }
+    if (!group.branches.some(branch => branch.side === side)) {
+      group.branches.push({ arrow, side, tip: pieces.has(arrow.to) ? 60 : 79 })
+    }
+    groups.set(key, group)
+  }
+
   return <svg className="board-layer arrows" viewBox="0 0 800 800" role="img"
     aria-label={arrows.map(a => a.color + ' arrow from ' + a.from + ' to ' + a.to).join(', ')}>
-    {arrows.map(({ from, to, color, shape }) => {
-      if (from === to) return null
-      const origin = center(from, flipped)
-      const destination = center(to, flipped)
-      const bend = shape === 'knight' && knightArrows === 'angular' ? knightBend(origin, destination) : undefined
-      const key = from + to + color
-      if (bend) return <AngularArrow key={key} from={origin} bend={bend} to={destination} color={color} />
-      const [x, y] = origin
-      const [endX, endY] = destination
+    {Array.from(groups, ([key, group]) => <AngularArrows key={key} group={group} />)}
+    {straight.map(({ from, to, color }) => {
+      const [x, y] = center(from, flipped)
+      const [endX, endY] = center(to, flipped)
       const angle = Math.atan2(endY - y, endX - x) * 180 / Math.PI
-      // Leave room at both ends for the pieces, even on a one-square move.
-      const tip = Math.hypot(endX - x, endY - y) - 21
+      // Stop before occupied destinations to keep the arrowhead clear of artwork.
+      const tip = Math.hypot(endX - x, endY - y) - (pieces.has(to) ? 40 : 21)
       const base = tip - 28
-      return <path key={key} className={color} data-shape="straight" transform={`translate(${x} ${y}) rotate(${angle})`}
+      return <path key={from + to + color} className={color} data-shape="straight" transform={`translate(${x} ${y}) rotate(${angle})`}
         d={`M25 -7 H${base} V-18 L${tip} 0 L${base} 18 V7 H25 Z`} />
     })}
   </svg>
