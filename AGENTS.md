@@ -15,3 +15,7 @@ Every development task uses a dedicated feature branch and worktree in the sibli
 7. In the primary checkout, preserve any local changes, then fetch and fast-forward `main` with `git pull --ff-only` when safe. Do not overwrite local changes.
 
 Run relevant checks before requesting review. Follow [SECURITY.md](SECURITY.md) and [asset licensing guidance](docs/licensing.md). Local context belongs in `.local-context/`; ignored files are not a secure secret store. Do not expose private context in commits, PRs, logs, or artifacts.
+
+## Application work
+
+Run the [application checks](CONTRIBUTING.md#application-checks) before pushing. Use original artwork. Keep Chess.com piece sets and other third-party artwork out of source, fixtures, screenshots and builds until redistribution rights are verified and recorded in the [inventory](docs/licensing.md).
