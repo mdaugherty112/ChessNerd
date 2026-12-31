@@ -58,4 +58,8 @@
 .promotion h2 { margin: 0 0 16px; }
 .promotion div { display: flex; gap: 6px; }
 .promotion div button { position: relative; background: #eeeed2; width: min(14vw, 68px); aspect-ratio: 1; }
-.promotion form { text-align: center; margin-top: 12px; }
+.promotion footer { justify-content: center; margin-top: 12px; font-size: inherit; }
+.previous-square ~ :is(.rank, .file) { color: #304513; }
+@container (max-width: 410px) {
+  .square:has(.file) .playing-piece { width: 79%; height: 79%; top: 5%; }
+}

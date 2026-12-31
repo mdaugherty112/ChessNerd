@@ -14,14 +14,18 @@ export function PromotionDialog({ choices, onChoose, onCancel }: {
     return () => element.close()
   }, [])
 
-  return <dialog ref={dialog} className="promotion" aria-label="Promote pawn" onCancel={onCancel}>
+  return <dialog ref={dialog} className="promotion" aria-label="Promote pawn" onCancel={event => {
+    event.preventDefault()
+    dialog.current?.close()
+    onCancel()
+  }}>
     <h2>Promote pawn</h2>
     <div>
       {choices.map(move => move.promotion && <button key={move.uci}
-        aria-label={'Promote to ' + names[move.promotion]} onClick={() => onChoose(move)}>
+        aria-label={'Promote to ' + names[move.promotion]} onClick={() => { dialog.current?.close(); onChoose(move) }}>
         <ChessPiece piece={{ type: move.promotion, color: move.color }} />
       </button>)}
     </div>
-    <form method="dialog"><button onClick={onCancel}>Cancel</button></form>
+    <footer><button onClick={() => { dialog.current?.close(); onCancel() }}>Cancel</button></footer>
   </dialog>
 }
