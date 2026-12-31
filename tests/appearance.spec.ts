@@ -1,4 +1,5 @@
-import { expect, test, type Locator } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
+import { pieces } from '../site/src/library'
 
 async function checkContrast(button: Locator) {
   const { background, contrast } = await button.evaluate(element => {
@@ -19,36 +20,51 @@ async function checkContrast(button: Locator) {
   return background
 }
 
-for (const theme of ['light', 'dark', 'system']) {
-  test('lesson action contrast in ' + theme, async ({ page }, info) => {
-    await page.addInitScript(value => localStorage.setItem('chessnerd.theme', value), theme)
-    await page.goto('./#pawn')
-    const action = page.locator('.guide .action')
-    for (const scheme of ['light', 'dark'] as const) {
-      await page.emulateMedia({ colorScheme: scheme })
-      await expect(page.locator('html')).toHaveCSS('color-scheme', theme === 'system' ? scheme : theme)
-      await page.mouse.move(0, 0)
-      const normal = await checkContrast(action)
-      await action.focus()
-      await page.keyboard.press('Tab')
-      await page.keyboard.press('Shift+Tab')
-      await expect(action).toHaveCSS('outline-style', 'solid')
-      expect(await checkContrast(action)).toBe(normal)
-      await action.hover()
-      const hover = await checkContrast(action)
-      expect(hover).not.toBe(normal)
-      if (theme === 'system') {
-        await page.screenshot({ path: info.outputPath('lesson-hover-' + scheme + '.png'), fullPage: true })
+async function checkStates(page: Page, action: Locator) {
+  await page.mouse.move(0, 0)
+  const normal = await checkContrast(action)
+  await action.focus()
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Shift+Tab')
+  await expect(action).toHaveCSS('outline-style', 'solid')
+  expect(await checkContrast(action)).toBe(normal)
+  await action.hover()
+  const hover = await checkContrast(action)
+  expect(hover).not.toBe(normal)
+  await page.mouse.down()
+  expect(await checkContrast(action)).not.toBe(hover)
+  await page.mouse.move(0, 0)
+  await page.mouse.up()
+  await action.evaluate((button: HTMLButtonElement) => { button.disabled = true })
+  const disabled = await checkContrast(action)
+  await action.hover()
+  expect(await checkContrast(action)).toBe(disabled)
+  await action.evaluate((button: HTMLButtonElement) => { button.disabled = false })
+}
+
+for (const piece of pieces) {
+  for (const theme of ['light', 'dark', 'system']) {
+    test(piece.title + ' Learn and Practice action contrast in ' + theme, async ({ page }, info) => {
+      await page.addInitScript(value => localStorage.setItem('chessnerd.theme', value), theme)
+      const action = page.locator('.guide .action')
+      const guide = page.getByRole('region', { name: 'Lesson guide' })
+      for (const width of [1440, 390]) {
+        await page.setViewportSize({ width, height: 960 })
+        await page.goto('./#' + piece.id)
+        for (const scheme of ['light', 'dark'] as const) {
+          await page.emulateMedia({ colorScheme: scheme })
+          await expect(page.locator('html')).toHaveCSS('color-scheme', theme === 'system' ? scheme : theme)
+          await checkStates(page, action)
+          if (theme === 'system' && width === 1440) {
+            await action.hover()
+            await page.screenshot({ path: info.outputPath(piece.id + '-learn-' + scheme + '.png'), fullPage: true })
+          }
+          await guide.getByRole('button', { name: 'Start Practice' }).click()
+          await checkStates(page, action)
+          expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+          await guide.getByRole('button', { name: 'Back to Learn' }).click()
+        }
       }
-      await page.mouse.down()
-      expect(await checkContrast(action)).not.toBe(hover)
-      await page.mouse.move(0, 0)
-      await page.mouse.up()
-      await action.evaluate((button: HTMLButtonElement) => { button.disabled = true })
-      const disabled = await checkContrast(action)
-      await action.hover()
-      expect(await checkContrast(action)).toBe(disabled)
-      await action.evaluate((button: HTMLButtonElement) => { button.disabled = false })
-    }
-  })
+    })
+  }
 }

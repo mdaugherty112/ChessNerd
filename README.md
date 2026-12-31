@@ -1,10 +1,10 @@
 # ChessNerd
 
-[Explore ChessNerd](https://mdaugherty112.github.io/ChessNerd/) to browse the study library. [Try the Pawn lesson](https://mdaugherty112.github.io/ChessNerd/#pawn) to move pieces, capture and replay a line. The other five pieces have introductory previews.
+[Explore ChessNerd](https://mdaugherty112.github.io/ChessNerd/) to browse the study library. [Try the Pawn lesson](https://mdaugherty112.github.io/ChessNerd/#pawn) to move pieces, capture and replay a line. All six pieces have interactive Learn and Practice lessons.
 
-Select a piece and a marked destination or drag it into place. With a keyboard, Tab into the board, use arrow keys to navigate, and press Enter or Space to select and move. Escape clears the selection. In **Learn**, play both sides or use **Next Move** to watch a demonstration. **Next Explanation** changes the guidance on the same position. **Previous Step** revisits both explanations and moves. Board playback and move history navigate recorded moves only.
+Select a piece and a marked destination or drag it into place. With a keyboard, Tab into the board, use arrow keys to navigate, and press Enter or Space to select and move. Escape clears the selection. In **Learn**, play both sides or use **Next Move** to watch a demonstration. **Next Explanation** changes the guidance on the same position. **Previous Step** revisits explanations and moves. **Next Section** opens a new teaching position when the current example is complete. Board playback and move history navigate the current position’s recorded moves.
 
-Yellow marks the last move. Green shows useful moves or squares. Red shows attacks and captures. Choose **Start Practice** at the beginning or end of Learn to play the line yourself. **Show Hint** reveals the next move. A wrong attempt leaves the position unchanged. Reset clears history and restarts the current mode.
+Yellow marks the last move. Green shows useful moves or squares. Red shows attacks and captures. Choose **Start Practice** at the beginning or end of Learn. The Knight, Bishop, Rook, Queen and King lessons use new positions to test each concept, and an objective can have more than one correct answer. **Show Hint** reveals possible answers and **Next Exercise** opens a fresh position after a correct move. The Pawn lesson uses its original continuous practice line. A wrong attempt leaves the position unchanged. Reset clears history and restarts the current mode.
 
 ## Local development
 
