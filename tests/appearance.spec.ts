@@ -20,7 +20,7 @@ async function checkContrast(button: Locator) {
 }
 
 for (const theme of ['light', 'dark', 'system']) {
-  test('lesson action contrast in ' + theme, async ({ page }) => {
+  test('lesson action contrast in ' + theme, async ({ page }, info) => {
     await page.addInitScript(value => localStorage.setItem('chessnerd.theme', value), theme)
     await page.goto('./#pawn')
     const action = page.locator('.guide .action')
@@ -37,6 +37,9 @@ for (const theme of ['light', 'dark', 'system']) {
       await action.hover()
       const hover = await checkContrast(action)
       expect(hover).not.toBe(normal)
+      if (theme === 'system') {
+        await page.screenshot({ path: info.outputPath('lesson-hover-' + scheme + '.png'), fullPage: true })
+      }
       await page.mouse.down()
       expect(await checkContrast(action)).not.toBe(hover)
       await page.mouse.move(0, 0)

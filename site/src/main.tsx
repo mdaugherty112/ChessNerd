@@ -3,7 +3,8 @@ import { createRoot } from 'react-dom/client'
 import { Icon, Landscape, Piece } from './Artwork'
 import { library, movement, pathFor, type Topic } from './library'
 import './style.css'
-import { PawnLesson } from './pages/PawnLesson'
+import { LessonPage } from './pages/LessonPage'
+import { pawn } from './lessons/fundamentals/pawn'
 
 type NavProps = { path: Topic[], onNavigate?: () => void }
 
@@ -130,7 +131,7 @@ function App() {
             : <a key={item.id} href={'#' + item.id}>{item.title}<Icon name="chevron" /></a>)}
         </div>
         {topic.children ? <Overview topic={topic} /> : topic.id === 'pawn'
-          ? <PawnLesson /> : <Preview topic={topic} />}
+          ? <LessonPage lesson={pawn} portrait={topic.id} /> : <Preview topic={topic} />}
         <footer><a href="https://github.com/mdaugherty112/ChessNerd">GitHub</a>
           <a href="./notices.txt">Third-party notices</a></footer>
       </main>

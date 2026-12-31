@@ -24,7 +24,7 @@
   gap: clamp(18px, 2.2vw, 32px);
   align-items: start;
 }
-.play-area { width: min(100%, max(450px, 100dvh - 306px)); justify-self: center; }
+.play-area { scroll-margin-top: calc(var(--header) + 8px); width: min(100%, max(450px, 100dvh - 306px)); justify-self: center; }
 .panel, .playback {
   background: var(--paper);
   border: 1px solid var(--rule);
@@ -56,7 +56,13 @@
 .guide progress::-moz-progress-bar { background: var(--accent); }
 .guide h2 { font-size: 22px; margin: 16px 0 8px; }
 .guide p { color: var(--muted); font-size: 15px; line-height: 1.6; }
-.guide .prompt { font-weight: 650; color: var(--text); margin-top: 14px; }
+.guide .correct { margin-top: 14px; color: var(--accent); font-weight: 650; }
+.guide .correct + h2 { margin-top: 6px; }
+.guide .retry { color: light-dark(#a42926, #ffb0a6); font-weight: 600; }
+.guide .hint { color: var(--text); margin-top: 12px; }
+.guide .secondary { color: var(--accent); border: 1px solid var(--rule); margin-top: 10px; }
+.guide .secondary:enabled:hover { background: var(--tint); }
+.guide .secondary:enabled:active { background: var(--rule); }
 .guide button { margin-top: 18px; font-size: 15px; font-weight: 650; width: 100%; }
 .history { overflow: hidden; }
 .history h2 { font-size: 18px; margin: 15px 20px; }
@@ -65,7 +71,7 @@
 .history th { color: var(--muted); font-weight: 600; padding: 7px 0; }
 .history thead { background: var(--bg); }
 .history th:first-child { width: 20%; }
-.history td { padding: 3px; }
+.history td { padding: 3px; height: 42px; }
 .history button { width: 100%; min-height: 36px; border-radius: 7px; font-weight: 550; }
 .history [aria-current] { background: var(--tint); color: var(--accent); }
 .history p { padding: 22px 8px; text-align: center; color: var(--muted); font-size: 14px; }
