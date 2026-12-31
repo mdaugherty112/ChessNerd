@@ -11,7 +11,8 @@ The piece silhouettes, landscape, navigation icons and short descriptions are or
 | [react](https://www.npmjs.com/package/react) | 19.3.1 | UI | MIT |
 | [react-dom](https://www.npmjs.com/package/react-dom) | 19.3.1 | Browser rendering | MIT |
 | [scheduler](https://www.npmjs.com/package/scheduler) | 0.28.0 | React runtime | MIT |
+| [chess.js](https://github.com/jhlywa/chess.js/tree/v1.4.0) | 1.4.0 | Move generation, validation and notation | BSD-2-Clause |
 
-The unmodified runtime packages share the same [copyright and permission notice](../site/public/notices.txt), shipped with the site. The [npm lockfile](../package-lock.json) records exact sources, versions, integrity hashes and licenses for the dependency tree. Review these and the installed license files on upgrades.
+React, React DOM and Scheduler share the same [copyright and permission notice](../site/public/notices.txt), shipped with the site. The same file includes the complete BSD notice for the unmodified chess.js package by Jeff Hlywa. The [npm lockfile](../package-lock.json) records exact sources, versions, integrity hashes and licenses for the dependency tree. Review these and the installed license files on upgrades.
 
 Development tools include Vite, Vitest and the Node and React type definitions (MIT), plus TypeScript and Playwright Test (Apache-2.0). These tools and the Chromium test browser are excluded from the deployed files.
