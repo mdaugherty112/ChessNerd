@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties, type KeyboardEvent } from 'react'
 import { Icon } from '../Artwork'
 import { boardThemes, decodePreferences, defaults, isHex, luminance, parsePreferences,
-  textures, themes, type Appearance, type BoardAppearance, type Preferences } from '../appearance'
+  textures, themes, animationSpeeds, type Appearance, type BoardAppearance, type Preferences } from '../appearance'
 import { startingPosition } from '../chess/rules'
-import { play, start } from '../chess/session'
+import { play, seek, start } from '../chess/session'
 import { Chessboard } from './board/Chessboard'
 import { ChessPiece } from './board/ChessPiece'
 import { pieceCollections } from './board/pieceCollections'
 import './appearance.css'
 
-const tabs = ['Boards', 'Pieces', 'Annotations', 'Presets'] as const
+const tabs = ['Boards', 'Pieces', 'Annotations', 'Animation', 'Presets'] as const
 type Tab = typeof tabs[number]
 const sample = play(play(start(startingPosition), 'e2e4'), 'd7d5')
+const sampleBefore = seek(sample, 1)
 
 function BoardSwatch({ board }: { board: BoardAppearance }) {
   return <span aria-hidden="true" className="board-swatch" data-texture={board.texture}
@@ -42,6 +43,8 @@ export function AppearanceSettings({ preferences, onSave, onClose }: {
   const [tab, setTab] = useState<Tab>('Boards')
   const [presetName, setPresetName] = useState('')
   const [message, setMessage] = useState('')
+  const [samplePly, setSamplePly] = useState(2)
+  const previewSession = samplePly === 2 ? sample : sampleBefore
   const appearance = draft.appearance
   const validated = decodePreferences(draft)
   const preview: Appearance = {
@@ -73,13 +76,19 @@ export function AppearanceSettings({ preferences, onSave, onClose }: {
     changeAppearance({ board: { ...appearance.board, ...patch } })
   }
 
+  function openTab(next: Tab) {
+    setTab(next)
+    if (next !== 'Animation') setSamplePly(2)
+    setMessage('')
+  }
+
   function selectTab(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     const keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End']
     if (!keys.includes(event.key)) return
     event.preventDefault()
     const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1
       : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length
-    setTab(tabs[next])
+    openTab(tabs[next])
     dialog.current?.querySelector<HTMLButtonElement>('#appearance-tab-' + tabs[next])?.focus()
   }
 
@@ -134,11 +143,11 @@ export function AppearanceSettings({ preferences, onSave, onClose }: {
     <div className="appearance-layout">
       <section className="appearance-preview" data-preview-theme={appearance.theme} aria-label="Live appearance preview">
         <h3>Live preview</h3>
-        <Chessboard position={sample.position} last={sample.moves.at(-1)} flipped={false} appearance={preview}
-          label="Appearance preview board" instructional={{
+        <Chessboard position={previewSession.position} last={previewSession.moves[previewSession.cursor - 1]} flipped={false} appearance={preview}
+          label="Appearance preview board" instructional={samplePly === 2 ? {
             squares: { f3: 'green', e4: 'red' },
             arrows: [{ from: 'g1', to: 'f3', color: 'green', shape: 'knight' }, { from: 'd5', to: 'e4', color: 'red' }],
-          }} />
+          } : undefined} />
         <p>Changes preview here until you save.</p>
       </section>
       <div className="appearance-controls">
@@ -152,7 +161,7 @@ export function AppearanceSettings({ preferences, onSave, onClose }: {
         <div className="appearance-tabs" role="tablist" aria-label="Appearance categories">
           {tabs.map((name, index) => <button key={name} role="tab" id={'appearance-tab-' + name}
             aria-selected={tab === name} aria-controls="appearance-panel" tabIndex={tab === name ? 0 : -1}
-            onKeyDown={event => selectTab(event, index)} onClick={() => { setTab(name); setMessage('') }}>{name}</button>)}
+            onKeyDown={event => selectTab(event, index)} onClick={() => openTab(name)}>{name}</button>)}
         </div>
         <section role="tabpanel" id="appearance-panel" aria-labelledby={'appearance-tab-' + tab} className="appearance-panel">
           {tab === 'Boards' && <>
@@ -225,6 +234,28 @@ export function AppearanceSettings({ preferences, onSave, onClose }: {
               </label>)}
             </fieldset>
             <p className="appearance-note">Angular arrows illustrate the L shape. Knights jump directly to their destinations. Check, legal-move indicators and manual marks are independent of teaching overlays.</p>
+          </>}
+          {tab === 'Animation' && <>
+            <div className="motion-heading">
+              <h3>Motion</h3>
+              <button className="settings-secondary" onClick={() => setSamplePly(ply => ply === 2 ? 1 : 2)}>
+                Preview move
+              </button>
+            </div>
+            <label className="preference-check">
+              <input type="checkbox" checked={appearance.animation.enabled}
+                onChange={event => changeAppearance({ animation: { ...appearance.animation, enabled: event.target.checked } })} />
+              Enable animations
+            </label>
+            <fieldset className="arrow-style animation-speeds" disabled={!appearance.animation.enabled}>
+              <legend>Animation speed</legend>
+              {(Object.keys(animationSpeeds) as (keyof typeof animationSpeeds)[]).map(speed => <label key={speed}>
+                <input type="radio" name="animation-speed" checked={appearance.animation.speed === speed}
+                  onChange={() => changeAppearance({ animation: { ...appearance.animation, speed } })} />
+                {speed[0].toUpperCase() + speed.slice(1)}
+              </label>)}
+            </fieldset>
+            <p className="appearance-note">Your device’s reduced-motion preference always takes priority.</p>
           </>}
           {tab === 'Presets' && <>
             <h3>Named presets</h3>

@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode, type CSSProperties } from 'react'
-import { squareAt } from '../../chess/coordinates'
+import { squareAt, squareCoordinates } from '../../chess/coordinates'
 import type { Move, Piece, Position, Square } from '../../chess/rules'
 import type { InstructionalDiagram } from '../../chess/diagram'
 import { ChessPiece, names } from './ChessPiece'
 import { PromotionDialog } from './PromotionDialog'
 import { BoardOverlay } from './BoardOverlay'
-import { InstructionalOverlay, type Annotations } from './InstructionalOverlay'
+import type { Annotations } from './InstructionalOverlay'
+import { AnimatedInstructionalOverlay } from './AnimatedInstructionalOverlay'
+import { useBoardMotion, type DragCommit } from './useBoardMotion'
+import { useAnimationDuration } from '../../useAnimationDuration'
 import { coordinateColor, defaultAppearance, type Appearance } from '../../appearance'
 import './board.css'
 
@@ -15,6 +18,7 @@ type Props = {
   label?: string
   last?: Move
   flipped: boolean
+  motionScope?: string
   onMove?: (uci: string) => void
   onIllegalMove?: () => void
   instructional?: Annotations
@@ -26,7 +30,7 @@ type Press = { id: number, from: Square, x: number, y: number }
 type Drag = { from: Square, x: number, y: number }
 
 export function Chessboard({ position, last, flipped, onMove, onIllegalMove, instructional, manual,
-  appearance = defaultAppearance, label = 'Chessboard',
+  appearance = defaultAppearance, label = 'Chessboard', motionScope = '',
   renderPiece = piece => <ChessPiece piece={piece} collection={appearance.collection} labels={appearance.labels} /> }: Props) {
   const [selected, select] = useState<Square>()
   const [focus, setFocus] = useState<Square>('e2')
@@ -35,6 +39,12 @@ export function Chessboard({ position, last, flipped, onMove, onIllegalMove, ins
   const press = useRef<Press | null>(null)
   const dragged = useRef(false)
   const board = useRef<HTMLDivElement>(null)
+  const dragCommit = useRef<DragCommit | undefined>(undefined)
+  const duration = useAnimationDuration(appearance.animation)
+  const motion = useBoardMotion({ position, flipped, scope: motionScope, duration }, dragCommit)
+  const moving = !!motion?.movements.length
+  const teachingDuration = Math.min(duration, 110)
+  const markerScope = motionScope + ':' + flipped
   const game = 'fen' in position ? position : undefined
   const targets = game?.legal.filter(move => move.from === selected) ?? []
   const annotationStyle = appearance.annotations
@@ -45,6 +55,8 @@ export function Chessboard({ position, last, flipped, onMove, onIllegalMove, ins
     '--dark-square': appearance.board.dark,
     '--light-coordinate': coordinateColor(appearance.board.light),
     '--dark-coordinate': coordinateColor(appearance.board.dark),
+    '--movement-duration': duration + 'ms',
+    '--teaching-duration': teachingDuration + 'ms',
   } as CSSProperties
 
   function cancelDrag() {
@@ -61,18 +73,19 @@ export function Chessboard({ position, last, flipped, onMove, onIllegalMove, ins
     board.current?.querySelector<HTMLButtonElement>('[data-square="' + square + '"]')?.focus({ preventScroll: true })
   }
 
-  function commit(move: Move) {
+  function commit(move: Move, fromDrag = false) {
+    dragCommit.current = fromDrag ? { position, from: move.from, to: move.to } : undefined
     promote(undefined)
     select(undefined)
     focusSquare(move.to)
     onMove?.(move.uci)
   }
 
-  function attempt(from: Square, to: Square) {
+  function attempt(from: Square, to: Square, fromDrag = false) {
     if (!game || !onMove) return
     const choices = game.legal.filter(move => move.from === from && move.to === to)
     if (choices.length > 1) promote(choices)
-    else if (choices.length) commit(choices[0])
+    else if (choices.length) commit(choices[0], fromDrag)
     else if (onIllegalMove && from !== to) {
       select(undefined)
       onIllegalMove()
@@ -105,12 +118,12 @@ export function Chessboard({ position, last, flipped, onMove, onIllegalMove, ins
     const rect = board.current!.getBoundingClientRect()
     const target = squareAt(Math.floor(8 * (event.clientY - rect.top) / rect.height),
       Math.floor(8 * (event.clientX - rect.left) / rect.width), flipped)
-    if (target) attempt(start.from, target)
+    if (target) attempt(start.from, target, true)
   }
 
   return <>
     <div ref={board} className="chessboard" role="group" aria-label={label}
-      data-texture={appearance.board.texture} style={boardStyle}
+      data-texture={appearance.board.texture} data-motion={moving ? 'moving' : 'settled'} style={boardStyle}
       onPointerMove={movePointer} onPointerUp={release} onPointerCancel={cancelDrag}
       onLostPointerCapture={cancelDrag}>
       {Array.from({ length: 64 }, (_, index) => {
@@ -118,6 +131,14 @@ export function Chessboard({ position, last, flipped, onMove, onIllegalMove, ins
         const column = index % 8
         const square = squareAt(row, column, flipped)!
         const piece = position.pieces.get(square)
+        const movement = motion?.movements.find(move => move.to === square)
+        const restored = motion?.restored?.square === square
+        const origin = movement && squareCoordinates(movement.from, flipped)
+        const movementStyle = origin && {
+          '--move-x': (origin.column - column) * 100 + '%',
+          '--move-y': (origin.row - row) * 100 + '%',
+        } as CSSProperties
+        const promotes = movement && movement.before.type !== movement.after.type
         const movable = !!onMove && !!game && piece?.color === game.turn && game.legal.length > 0
         const target = targets.find(move => move.to === square)
         const recent = !!game && (last?.from === square || last?.to === square)
@@ -153,21 +174,36 @@ export function Chessboard({ position, last, flipped, onMove, onIllegalMove, ins
             const next = squareAt(row + offset[0], column + offset[1], flipped)
             if (next) focusSquare(next)
           }}>
-          <BoardOverlay last={recent && annotationStyle.lastMove} check={check} target={target && (target.capture ? 'capture' : 'move')} />
-          {highlight && <span className={'highlight ' + highlight} />}
-          {piece && renderPiece(piece)}
+          <BoardOverlay key={markerScope} last={recent && annotationStyle.lastMove} check={check} target={target && (target.capture ? 'capture' : 'move')} />
+          {(['green', 'red'] as const).map(color => <span key={markerScope + color}
+            className={'teaching-square ' + color + (highlight === color ? ' highlight' : '')} />)}
+          {piece && <span key={movement || restored ? motion?.id : 'piece'}
+            className={['piece-slot', movement && 'piece-moving', restored && 'piece-restored'].filter(Boolean).join(' ')}
+            data-motion-from={movement?.from} style={movementStyle}>
+            {promotes ? <>
+              <span className="promotion-start" aria-hidden="true">{renderPiece(movement.before)}</span>
+              <span className="promotion-finish">{renderPiece(piece)}</span>
+            </> : renderPiece(piece)}
+          </span>}
           {column === 0 && <span className="rank">{square[1]}</span>}
           {row === 7 && <span className="file">{square[0]}</span>}
         </button>
       })}
-      {!!arrows.length &&
-        <InstructionalOverlay arrows={arrows} flipped={flipped} pieces={position.pieces} knightArrows={annotationStyle.knightArrows} />}
+      <AnimatedInstructionalOverlay arrows={arrows} flipped={flipped} pieces={position.pieces}
+        appearance={annotationStyle} scope={motionScope} duration={duration} moving={moving} />
+      {motion?.captured && <div key={motion.id} className="capture-ghost" aria-hidden="true"
+        style={{
+          left: squareCoordinates(motion.captured.square, flipped).column * 12.5 + '%',
+          top: squareCoordinates(motion.captured.square, flipped).row * 12.5 + '%',
+        }}>
+        {renderPiece(motion.captured.piece)}
+      </div>}
       {manual && <div className="board-layer">{manual}</div>}
       {drag && <div className="drag-piece" style={{ left: drag.x, top: drag.y }}>
         {renderPiece(position.pieces.get(drag.from)!)}
       </div>}
     </div>
-    {promotion && <PromotionDialog choices={promotion} onChoose={commit} renderPiece={renderPiece}
+    {promotion && <PromotionDialog choices={promotion} onChoose={move => commit(move)} renderPiece={renderPiece}
       squareColor={appearance.board.light}
       onCancel={() => { promote(undefined); focusSquare(promotion[0].from) }} />}
   </>

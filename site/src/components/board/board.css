@@ -62,12 +62,59 @@
   font: 800 clamp(8px, 1.9cqw, 12px)/1.2 system-ui;
 }
 .playing-piece.b .piece-id { background: #24322f; color: #fff; border-color: #fff; }
-.square .playing-piece { z-index: 5; }
+.piece-slot {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 5;
+}
+.piece-slot.piece-moving {
+  z-index: 7;
+  animation: piece-slide var(--movement-duration) cubic-bezier(.2,.7,.3,1) both;
+}
+@keyframes piece-slide {
+  from { transform: translate(var(--move-x), var(--move-y)); }
+  to { transform: translate(0, 0); }
+}
+.piece-restored { animation: piece-restore var(--movement-duration) ease-out both; }
+@keyframes piece-restore { from { opacity: 0; } to { opacity: 1; } }
+.capture-ghost {
+  position: absolute;
+  width: 12.5%;
+  height: 12.5%;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 4;
+  animation: capture-fade var(--movement-duration) ease-out both;
+}
+@keyframes capture-fade { from { opacity: 1; } to { opacity: 0; } }
+.promotion-start, .promotion-finish {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.promotion-start { animation: promotion-out var(--movement-duration) linear both; }
+.promotion-finish { animation: promotion-in var(--movement-duration) linear both; }
+@keyframes promotion-out { 0%, 78% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes promotion-in { 0%, 78% { opacity: 0; } 100% { opacity: 1; } }
 .square.dragging .playing-piece { opacity: .35; }
-.drag-piece { position: absolute; width: 12.5%; aspect-ratio: 1; transform: translate(-50%,-50%); z-index: 6; pointer-events: none; display: grid; place-items: center; }
+.drag-piece { position: absolute; width: 12.5%; aspect-ratio: 1; transform: translate(-50%,-50%); z-index: 8; pointer-events: none; display: grid; place-items: center; }
 .drag-piece .playing-piece { width: 100%; height: 100%; filter: drop-shadow(0 4px 3px #0005); }
 .square span { position: absolute; pointer-events: none; }
-.previous-square { inset: 0; background: var(--last-move); box-shadow: inset 0 0 0 2px #6f5900; }
+.last-marker {
+  inset: 0;
+  opacity: 0;
+  background: var(--last-move);
+  box-shadow: inset 0 0 0 2px #6f5900;
+  transition: opacity var(--teaching-duration, 0ms) ease-out;
+}
+.previous-square {
+  opacity: 1;
+}
 .in-check { inset: 0; box-shadow: inset 0 0 0 4px #d92c2c; }
 .destination { z-index: 2; border-radius: 50%; }
 .destination.move { background: #166534e6; width: 25%; height: 25%; border: 1px solid #fff; }
@@ -79,13 +126,35 @@
 .board-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .chessboard .green { color: var(--protection); }
 .chessboard .red { color: var(--danger); }
-.highlight {
+.teaching-square {
   inset: 0;
+  opacity: 0;
   background: color-mix(in srgb, currentColor 30%, transparent);
   box-shadow: inset 0 0 0 1px #fff, inset 0 0 0 max(4px, .85cqw) currentColor;
+  transition: opacity var(--teaching-duration, 0ms) ease-out, color var(--teaching-duration, 0ms) ease-out;
 }
-.previous-square ~ .highlight { background: transparent; }
-.arrows { width: 100%; height: 100%; fill: currentColor; stroke: #ffffffcf; stroke-width: 2; stroke-linejoin: round; }
+.highlight {
+  opacity: 1;
+}
+/* Old marks fade as the move starts. New marks become visible after arrival. */
+.chessboard[data-motion=moving] :is(.previous-square, .highlight) { opacity: 0; }
+.previous-square ~ .teaching-square { background: transparent; }
+:is(.arrows, .departing-arrows) { width: 100%; height: 100%; fill: currentColor; stroke: #ffffffcf; stroke-width: 2; stroke-linejoin: round; }
+.arrows.teaching-enter {
+  animation: teaching-in var(--teaching-duration) ease-out both;
+  animation-delay: var(--arrow-delay, 0ms);
+}
+.departing-arrows { animation: teaching-out var(--teaching-duration) ease-out both; }
+@keyframes teaching-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes teaching-out { from { opacity: var(--exit-opacity, 1); } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .chessboard *, .chessboard *::before, .chessboard *::after {
+    animation-duration: 0ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0ms !important;
+    transition-delay: 0ms !important;
+  }
+}
 .promotion h2 { margin: 0 0 16px; }
 .promotion div { display: flex; gap: 6px; }
 .promotion div button { position: relative; background: #eeeed2; width: min(14vw, 68px); aspect-ratio: 1; }
