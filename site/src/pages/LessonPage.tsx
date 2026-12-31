@@ -4,9 +4,10 @@ import { Chessboard } from '../components/board/Chessboard'
 import { MoveHistory } from '../components/MoveHistory'
 import { PlaybackControls } from '../components/PlaybackControls'
 import { advance, attempt, begin, jump, learnView, nextExercise, previous, practiceView, type Lesson } from '../lessons/lesson'
+import type { Appearance } from '../appearance'
 import './lesson.css'
 
-export function LessonPage({ lesson, portrait }: { lesson: Lesson, portrait: string }) {
+export function LessonPage({ lesson, portrait, appearance }: { lesson: Lesson, portrait: string, appearance: Appearance }) {
   const [state, setState] = useState(() => begin(lesson, 'learn'))
   const playArea = useRef<HTMLDivElement>(null)
   const [flipped, setFlipped] = useState(false)
@@ -31,7 +32,7 @@ export function LessonPage({ lesson, portrait }: { lesson: Lesson, portrait: str
     </div>
     <div className="workspace">
       <div className="play-area" ref={playArea}>
-        <Chessboard position={position} last={last} flipped={flipped} instructional={annotations}
+        <Chessboard appearance={appearance} position={position} last={last} flipped={flipped} instructional={annotations}
           onMove={locked ? undefined : move}
           onIllegalMove={state.mode === 'practice' && !locked ? () => setState(current =>
             current.mode === 'practice' ? { ...current, feedback: 'illegal' } : current) : undefined} />

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { defaults, preferenceKey } from '../site/src/appearance'
 
 function square(page: Page, name: string) {
   return page.locator('[data-square="' + name + '"]')
@@ -65,6 +66,9 @@ test('keyboard motion follows the flipped board', async ({ page }) => {
 })
 
 test('promotion can be cancelled or completed as an underpromotion', async ({ page }) => {
+  const preferences = defaults()
+  preferences.appearance.labels = true
+  await page.addInitScript(({ key, value }) => localStorage.setItem(key, JSON.stringify(value)), { key: preferenceKey, value: preferences })
   await page.goto('./#pawn')
   for (const uci of ['a2a4','h7h5','a4a5','h5h4','a5a6','h4h3','a6b7','h3g2','b7a8']) {
     await clickMove(page, uci)
@@ -72,7 +76,11 @@ test('promotion can be cancelled or completed as an underpromotion', async ({ pa
   await page.getByRole('button', { name: 'Cancel' }).click()
   await expect(square(page, 'b7')).toHaveAccessibleName(/White pawn/)
   await square(page, 'a8').click()
-  await page.getByRole('button', { name: 'Promote to knight' }).click()
+  const knight = page.getByRole('button', { name: 'Promote to knight' })
+  await expect(knight.locator('.piece-id')).toHaveText('N')
+  const chosenAsset = await knight.locator('img').getAttribute('src')
+  await knight.click()
+  await expect(square(page, 'a8').locator('img')).toHaveAttribute('src', chosenAsset!)
   await expect(square(page, 'a8')).toBeFocused()
   await expect(square(page, 'a8')).toHaveAccessibleName(/White knight/)
   await expect(page.locator('td [aria-current]')).toHaveText('bxa8=N')

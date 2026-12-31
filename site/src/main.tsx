@@ -5,6 +5,8 @@ import { library, movement, pathFor, type Topic } from './library'
 import './style.css'
 import { LessonPage } from './pages/LessonPage'
 import { pieceLessons } from './lessons/fundamentals'
+import { readPreferences, savePreferences, type Preferences } from './appearance'
+import { AppearanceSettings } from './components/AppearanceSettings'
 
 type NavProps = { path: Topic[], onNavigate?: () => void }
 
@@ -71,23 +73,13 @@ function Preview({ topic }: { topic: Topic }) {
   </section>
 }
 
-const preferenceKey = 'chessnerd.theme'
-type Theme = 'system' | 'light' | 'dark'
-
-function readTheme(): Theme {
-  try {
-    const value = localStorage.getItem(preferenceKey)
-    if (value === 'light' || value === 'dark') return value
-  } catch { /* Keep defaults in private browsing contexts. */ }
-  return 'system'
-}
-
 function App() {
   const [hash, setHash] = useState(location.hash)
-  const [theme, setTheme] = useState(readTheme)
+  const [preferences, setPreferences] = useState(() => readPreferences())
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [storageNotice, setStorageNotice] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
   const drawer = useRef<HTMLDialogElement>(null)
-  const settings = useRef<HTMLDialogElement>(null)
   const main = useRef<HTMLElement>(null)
   const path = pathFor(hash)
   const topic = path[path.length - 1]
@@ -104,9 +96,14 @@ function App() {
   }, [])
   useEffect(() => { document.title = topic.title + ' · ChessNerd' }, [topic])
   useEffect(() => {
-    document.documentElement.dataset.theme = theme
-    try { localStorage.setItem(preferenceKey, theme) } catch { /* Session only. */ }
-  }, [theme])
+    document.documentElement.dataset.theme = preferences.appearance.theme
+  }, [preferences.appearance.theme])
+
+  function applyPreferences(next: Preferences) {
+    setPreferences(next)
+    setStorageNotice(!savePreferences(next))
+    setSettingsOpen(false)
+  }
 
   return <>
     <a className="skip" href="#content" onClick={e => {
@@ -120,10 +117,11 @@ function App() {
       <a className="brand" href="#piece-movement"><Piece id="knight" />Chess<span>Nerd</span></a>
       <button className="desktop" aria-label="Toggle navigation" aria-expanded={!collapsed}
         onClick={() => setCollapsed(!collapsed)}><Icon name="panel" /></button>
-      <button className="settings" onClick={() => settings.current?.showModal()}>
+      <button className="settings" onClick={() => setSettingsOpen(true)}>
         <Icon name="settings" />Settings
       </button>
     </header>
+    {storageNotice && <p className="storage-notice" role="status">Appearance applied for this session. Browser storage is unavailable.</p>}
     <div className="layout">
       {!collapsed && <aside className="desktop"><Navigation path={path} /></aside>}
       <main id="content" tabIndex={-1} ref={main}>
@@ -132,7 +130,7 @@ function App() {
             : <a key={item.id} href={'#' + item.id}>{item.title}<Icon name="chevron" /></a>)}
         </div>
         {topic.children ? <Overview topic={topic} /> : lesson
-          ? <LessonPage key={topic.id} lesson={lesson} portrait={topic.id} /> : <Preview topic={topic} />}
+          ? <LessonPage key={topic.id} lesson={lesson} portrait={topic.id} appearance={preferences.appearance} /> : <Preview topic={topic} />}
         <footer><a href="https://github.com/mdaugherty112/ChessNerd">GitHub</a>
           <a href="./notices.txt">Third-party notices</a></footer>
       </main>
@@ -141,16 +139,8 @@ function App() {
       <button aria-label="Close navigation" onClick={() => drawer.current?.close()}><Icon name="close" /></button>
       <Navigation path={path} onNavigate={() => drawer.current?.close()} />
     </dialog>
-    <dialog ref={settings} aria-labelledby="settings-heading">
-      <button aria-label="Close settings" onClick={() => settings.current?.close()}><Icon name="close" /></button>
-      <h2 id="settings-heading">Settings</h2>
-      <fieldset>
-        <legend>Appearance</legend>
-        {(['system', 'light', 'dark'] as const).map(value =>
-          <label key={value}><input type="radio" name="appearance" checked={theme === value}
-            onChange={() => setTheme(value)} />{value}</label>)}
-      </fieldset>
-    </dialog>
+    {settingsOpen && <AppearanceSettings preferences={preferences} onSave={applyPreferences}
+      onClose={() => setSettingsOpen(false)} />}
   </>
 }
 
