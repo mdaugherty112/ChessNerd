@@ -33,7 +33,7 @@
 }
 .playback { padding: 5px; margin-top: 12px; gap: 2px; }
 .playback button { flex: 1; min-width: 0; }
-.playback button:disabled { opacity: .32; cursor: default; background: transparent; }
+.playback button:disabled { background: var(--bg); }
 .playback button:nth-child(5) { border-left: 1px solid var(--rule); border-radius: 0 8px 8px 0; }
 .playback svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .lesson-side { display: grid; min-width: 0; gap: 16px; }
@@ -57,8 +57,7 @@
 .guide h2 { font-size: 22px; margin: 16px 0 8px; }
 .guide p { color: var(--muted); font-size: 15px; line-height: 1.6; }
 .guide .prompt { font-weight: 650; color: var(--text); margin-top: 14px; }
-.guide button { background: var(--accent); color: var(--paper); margin-top: 18px; font-size: 15px; font-weight: 650; width: 100%; }
-.guide button:hover { filter: brightness(1.12); }
+.guide button { margin-top: 18px; font-size: 15px; font-weight: 650; width: 100%; }
 .history { overflow: hidden; }
 .history h2 { font-size: 18px; margin: 15px 20px; }
 .history div { position: relative; overflow-y: auto; max-height: 220px; }

@@ -45,9 +45,9 @@ export function PawnLesson() {
               : cursor ? pawn.steps[cursor - 1].explanation : pawn.intro}</p>
             {!exploring && next && <p className="prompt">{next.prompt}</p>}
           </div>
-          {exploring ? <button onClick={() => jump(deviation)}>Return to example</button>
-            : next ? <button onClick={() => move(next.uci)}>Show move <Icon name="arrow" /></button>
-            : <button onClick={reset}>Try again</button>}
+          {exploring ? <button className="action" onClick={() => jump(deviation)}>Return to example</button>
+            : next ? <button className="action" onClick={() => move(next.uci)}>Show move <Icon name="arrow" /></button>
+            : <button className="action" onClick={reset}>Try again</button>}
         </section>
         <MoveHistory moves={moves} cursor={cursor} onSeek={jump} />
       </div>

@@ -17,6 +17,8 @@
   --muted: light-dark(#54665f, #b6c8bf);
   --rule: light-dark(#dce4de, #34453f);
   --accent: light-dark(#11634a, #89dab1);
+  --accent-hover: light-dark(#0c533f, #a5e6c5);
+  --accent-active: light-dark(#093f31, #66c79b);
   --tint: light-dark(#e2f2e8, #214436);
 }
 * { box-sizing: border-box; }
@@ -37,7 +39,15 @@ button {
   min-height: 44px;
   border-radius: 10px;
 }
-:is(button, .nav-row):hover { background: var(--bg); }
+/* Keep the default surface below component styles, regardless of import order. */
+:where(button:enabled, .nav-row):hover { background: var(--bg); }
+:where(button:enabled):active { background: var(--tint); }
+button:disabled { cursor: default; color: var(--muted); }
+.action { background: var(--accent); color: var(--paper); }
+.action:enabled:hover { background: var(--accent-hover); }
+.action:enabled:active { background: var(--accent-active); }
+.action:disabled { background: var(--bg); }
+.action:focus-visible { outline-offset: 3px; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
 .skip { position: absolute; top: -5rem; background: var(--paper); padding: 10px; z-index: 3; }
 .skip:focus { top: 0; }
