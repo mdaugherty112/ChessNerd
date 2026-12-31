@@ -1,6 +1,8 @@
 # ChessNerd
 
-[Explore ChessNerd](https://mdaugherty112.github.io/ChessNerd/) to browse the study library. The first Phase 1 release previews all six pieces. Interactive play and training follow in separate releases.
+[Explore ChessNerd](https://mdaugherty112.github.io/ChessNerd/) to browse the study library. [Try the Pawn lesson](https://mdaugherty112.github.io/ChessNerd/#pawn) to move pieces, capture and replay a line. The other five pieces have introductory previews.
+
+Select a piece and a marked destination or drag it into place. With a keyboard, Tab into the board, use arrow keys to navigate, and press Enter or Space to select and move. Escape clears the selection. Play both sides or use **Show move** for the next example move. The playback buttons navigate moves already played. Reset clears history and restores the starting position.
 
 ## Local development
 
