@@ -1,31 +1,47 @@
-import { startingPosition, type Square } from '../../chess/rules'
+import { startingPosition } from '../../chess/rules'
+import type { Lesson } from '../lesson'
 
-type LessonStep = {
-  uci: string
-  prompt: string
-  explanation: string
-  annotations?: { green?: Square[], red?: Square[], arrows?: [Square, Square][] }
-}
-
-export const pawn = {
+export const pawn: Lesson = {
   title: 'Pawn',
   startingFen: startingPosition,
-  intro: 'A pawn moves one square forward. From its starting square it can move two if both squares are empty. It cannot move backward or jump over a piece.',
   steps: [
     {
       uci: 'e2e4',
-      prompt: 'Move the white pawn from e2 to e4.',
-      explanation: 'White advanced two squares. The pawn on e4 can now move only one square straight ahead, and only if e5 is empty.',
+      objective: 'Move White’s pawn on e2 forward two squares.',
+      hint: 'Move the white pawn from e2 to e4.',
+      explanations: [{
+        title: 'Moving forward',
+        text: 'A pawn moves one square forward. From its starting square it can move two if both squares are empty. Watch White move from e2 to e4.',
+        annotations: { squares: { e4: 'green' }, arrows: [{ from: 'e2', to: 'e4', color: 'green' }] },
+      }],
     },
     {
       uci: 'd7d5',
-      prompt: 'Now move the black pawn from d7 to d5.',
-      explanation: 'Black moves in the opposite direction. The pawn on d5 is now diagonally ahead of the white pawn. Pawns capture one square diagonally forward.',
+      objective: 'Move Black’s pawn on d7 forward two squares.',
+      hint: 'Move the black pawn from d7 to d5.',
+      explanations: [{
+        title: 'Black moves the other way',
+        text: 'White’s pawn on e4 can now advance only one square at a time. Black can take a first double step too, from d7 to d5. Pawns can’t move backward or jump over pieces.',
+        annotations: { squares: { d5: 'green' }, arrows: [{ from: 'd7', to: 'd5', color: 'green' }] },
+      }],
     },
     {
       uci: 'e4d5',
-      prompt: 'Capture the black pawn on d5 with the pawn on e4.',
-      explanation: 'The white pawn moved from the e-file to capture on d5. In exd5, the x means capture. A pawn cannot capture straight ahead.',
+      objective: 'Use White’s pawn on e4 to capture the attacking pawn.',
+      hint: 'Move the white pawn diagonally from e4 to d5.',
+      explanations: [
+        {
+          title: 'Spot the threat',
+          text: 'Black just moved from d7 to d5. Pawns attack one square diagonally forward, so the black pawn on d5 threatens White’s pawn on e4.',
+          annotations: { squares: { e4: 'red' }, arrows: [{ from: 'd5', to: 'e4', color: 'red' }] },
+        },
+        {
+          title: 'Capture diagonally',
+          text: 'It’s White’s turn. The pawn on e4 attacks d5 in return. White can capture the black pawn by moving diagonally onto its square.',
+          annotations: { squares: { d5: 'red' }, arrows: [{ from: 'e4', to: 'd5', color: 'red' }] },
+        },
+      ],
     },
-  ] satisfies LessonStep[],
+  ],
+  conclusion: 'White captured from e4 to d5. In exd5, the e tells you the pawn’s starting file, the x means capture and d5 is the destination. A pawn cannot capture straight ahead.',
 }

@@ -2,9 +2,8 @@
   --light-square: #eeeed2;
   --dark-square: #769656;
   --last-move: #f3d634a6;
-  --protection: #35a85388;
-  --danger: #e044448c;
-  --teaching-arrow: #16803c;
+  --protection: #087639;
+  --danger: #ce2727;
   --manual-arrow: #1683d8;
   isolation: isolate;
   position: relative;
@@ -55,6 +54,15 @@
 .rank { top: 3%; left: 4%; }
 .file { bottom: 3%; right: 4%; }
 .board-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.chessboard .green { color: var(--protection); }
+.chessboard .red { color: var(--danger); }
+.highlight {
+  inset: 0;
+  background: color-mix(in srgb, currentColor 30%, transparent);
+  box-shadow: inset 0 0 0 max(3px, .75cqw) currentColor;
+}
+.previous-square ~ .highlight { background: transparent; }
+.arrows { width: 100%; height: 100%; fill: currentColor; stroke: #ffffffcf; stroke-width: 2; stroke-linejoin: round; }
 .promotion h2 { margin: 0 0 16px; }
 .promotion div { display: flex; gap: 6px; }
 .promotion div button { position: relative; background: #eeeed2; width: min(14vw, 68px); aspect-ratio: 1; }

@@ -1,7 +1,7 @@
 type Props = {
   cursor: number
   count: number
-  onSeek: (cursor: number) => void
+  onSeek?: (cursor: number) => void
   onReset: () => void
   onFlip: () => void
 }
@@ -14,7 +14,7 @@ export function PlaybackControls({ cursor, count, onSeek, onReset, onFlip }: Pro
     { name: 'Last move', path: 'M19 5v14M6 5l8 7-8 7', target: count },
   ]
   return <div className="playback" role="group" aria-label="Board controls">
-    {controls.map(({ name, path, target }) => <button key={name} title={name} aria-label={name}
+    {onSeek && controls.map(({ name, path, target }) => <button key={name} title={name} aria-label={name}
       disabled={target < 0 || target > count || target === cursor} onClick={() => onSeek(target)}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg>
     </button>)}

@@ -4,14 +4,16 @@ import type { Move, Piece, Position, Square } from '../../chess/rules'
 import { ChessPiece, names } from './ChessPiece'
 import { PromotionDialog } from './PromotionDialog'
 import { BoardOverlay } from './BoardOverlay'
+import { InstructionalOverlay, type Annotations } from './InstructionalOverlay'
 import './board.css'
 
 type Props = {
   position: Position
   last?: Move
   flipped: boolean
-  onMove: (uci: string) => void
-  instructional?: ReactNode
+  onMove?: (uci: string) => void
+  onIllegalMove?: () => void
+  instructional?: Annotations
   manual?: ReactNode
   renderPiece?: (piece: Piece) => ReactNode
 }
@@ -19,7 +21,7 @@ type Props = {
 type Press = { id: number, from: Square, x: number, y: number }
 type Drag = { from: Square, x: number, y: number }
 
-export function Chessboard({ position, last, flipped, onMove, instructional, manual,
+export function Chessboard({ position, last, flipped, onMove, onIllegalMove, instructional, manual,
   renderPiece = piece => <ChessPiece piece={piece} /> }: Props) {
   const [selected, select] = useState<Square>()
   const [focus, setFocus] = useState<Square>('e2')
@@ -48,13 +50,17 @@ export function Chessboard({ position, last, flipped, onMove, instructional, man
     promote(undefined)
     select(undefined)
     focusSquare(move.to)
-    onMove(move.uci)
+    onMove?.(move.uci)
   }
 
   function attempt(from: Square, to: Square) {
     const choices = position.legal.filter(move => move.from === from && move.to === to)
     if (choices.length > 1) promote(choices)
     else if (choices.length) commit(choices[0])
+    else if (onIllegalMove && from !== to) {
+      select(undefined)
+      onIllegalMove()
+    }
   }
 
   function begin(event: PointerEvent<HTMLButtonElement>, from: Square, movable: boolean) {
@@ -95,13 +101,14 @@ export function Chessboard({ position, last, flipped, onMove, instructional, man
         const column = index % 8
         const square = squareAt(row, column, flipped)!
         const piece = position.pieces.get(square)
-        const movable = piece?.color === position.turn && position.legal.length > 0
+        const movable = !!onMove && piece?.color === position.turn && position.legal.length > 0
         const target = targets.find(move => move.to === square)
         const recent = last?.from === square || last?.to === square
         const check = position.check && piece?.type === 'k' && piece.color === position.turn
+        const highlight = instructional?.squares?.[square]
         const label = [
           square, piece ? (piece.color === 'w' ? 'White ' : 'Black ') + names[piece.type] : 'empty',
-          recent && 'last move', check && 'in check',
+          recent && 'last move', check && 'in check', highlight && 'highlighted ' + highlight,
           target && (target.capture ? 'legal capture' : 'legal destination'),
         ].filter(Boolean).join(', ')
         const classes = ['square', (row + column) % 2 && 'dark', movable && 'movable',
@@ -115,6 +122,7 @@ export function Chessboard({ position, last, flipped, onMove, instructional, man
             if (event.detail && dragged.current) return
             if (movable) select(selected === square ? undefined : square)
             else if (selected) attempt(selected, square)
+            else if (piece) onIllegalMove?.()
           }}
           onKeyDown={event => {
             if (event.key === 'Escape') { select(undefined); cancelDrag(); return }
@@ -128,12 +136,14 @@ export function Chessboard({ position, last, flipped, onMove, instructional, man
             if (next) focusSquare(next)
           }}>
           <BoardOverlay last={recent} check={check} target={target && (target.capture ? 'capture' : 'move')} />
+          {highlight && <span className={'highlight ' + highlight} />}
           {piece && renderPiece(piece)}
           {column === 0 && <span className="rank">{square[1]}</span>}
           {row === 7 && <span className="file">{square[0]}</span>}
         </button>
       })}
-      {instructional && <div className="board-layer">{instructional}</div>}
+      {!!instructional?.arrows?.length &&
+        <InstructionalOverlay arrows={instructional.arrows} flipped={flipped} />}
       {manual && <div className="board-layer">{manual}</div>}
       {drag && <div className="drag-piece" style={{ left: drag.x, top: drag.y }}>
         {renderPiece(position.pieces.get(drag.from)!)}

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { Session } from '../chess/session'
 
 export function MoveHistory({ moves, cursor, onSeek }: Pick<Session, 'moves' | 'cursor'> & {
-  onSeek: (cursor: number) => void
+  onSeek?: (cursor: number) => void
 }) {
   const list = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -25,6 +25,7 @@ export function MoveHistory({ moves, cursor, onSeek }: Pick<Session, 'moves' | '
   function cell(ply?: number) {
     if (!ply) return <td />
     const move = moves[ply - 1]
+    if (!onSeek) return <td aria-current={ply === cursor ? 'step' : undefined}>{move.san}</td>
     return <td><button aria-current={ply === cursor ? 'step' : undefined}
       aria-label={move.number + (move.color === 'w' ? '. ' : '... ') + move.san}
       onClick={() => onSeek(ply)}>{move.san}</button></td>
