@@ -5,7 +5,7 @@
 }
 .lesson-heading { margin: 0 0 20px; }
 .lesson-heading h1 { margin: 0; font-size: clamp(30px, 3.5vw, 46px); }
-.lesson-heading .portrait { width: 46px; height: 46px; }
+.lesson-heading .portrait { flex: none; width: 46px; height: 46px; }
 .turn {
   margin-left: auto;
   font-size: 14px;
@@ -56,6 +56,8 @@
 .guide progress::-moz-progress-bar { background: var(--accent); }
 .guide h2 { font-size: 22px; margin: 16px 0 8px; }
 .guide p { color: var(--muted); font-size: 15px; line-height: 1.6; }
+.guide .section-title { margin-top: 14px; color: var(--accent); font-size: 13px; font-weight: 650; }
+.guide .section-title + h2 { margin-top: 6px; }
 .guide .correct { margin-top: 14px; color: var(--accent); font-weight: 650; }
 .guide .correct + h2 { margin-top: 6px; }
 .guide .retry { color: light-dark(#a42926, #ffb0a6); font-weight: 600; }
@@ -77,8 +79,9 @@
 .history p { padding: 22px 8px; text-align: center; color: var(--muted); font-size: 14px; }
 @media (max-width: 760px) {
   .workspace { grid-template-columns: 1fr; }
-  .lesson-heading { margin: 14px 0; gap: 8px; }
-  .turn { font-size: 12px; padding: 6px 10px; }
+  .lesson-heading { margin: 14px 0; gap: 8px; flex-wrap: wrap; }
+  .lesson-heading h1 { font-size: clamp(26px, 7.5vw, 30px); white-space: nowrap; }
+  .turn { flex: none; white-space: nowrap; font-size: 12px; padding: 6px 10px; }
   .lesson-heading .portrait { width: 34px; height: 34px; }
   .play-area { width: 100%; }
   .playback { margin-top: 8px; }

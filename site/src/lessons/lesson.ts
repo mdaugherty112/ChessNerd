@@ -7,41 +7,108 @@ export type Explanation = {
   annotations?: Annotations
 }
 
-export type Lesson = {
+export type Demonstration = {
+  uci: string
+  explanations: [Explanation, ...Explanation[]]
+}
+
+export type TeachingSection = {
   title: string
   startingFen: string
-  steps: {
-    uci: string
-    objective: string
-    hint: string
-    explanations: [Explanation, ...Explanation[]]
-  }[]
+  steps: Demonstration[]
   conclusion: string
 }
 
-type Learn = { mode: 'learn', session: Session, explanation: number }
+export type Exercise = {
+  startingFen: string
+  objective: string
+  acceptedMoves: [string, ...string[]]
+  hint: string
+  annotations?: Annotations
+  success: string
+}
+
+// Continuous lessons retain their existing practice line and progress.
+type LineLesson = TeachingSection & {
+  steps: (Demonstration & { objective: string, hint: string })[]
+}
+
+export type SectionLesson = {
+  title: string
+  sections: [TeachingSection, ...TeachingSection[]]
+  exercises: [Exercise, ...Exercise[]]
+}
+
+export type Lesson = LineLesson | SectionLesson
+
+type Learn = { mode: 'learn', session: Session, section: number, explanation: number }
 type Practice = {
   mode: 'practice'
   session: Session
+  exercise: number
   hint: boolean
   feedback?: 'illegal' | 'unexpected' | 'correct'
 }
 export type LessonState = Learn | Practice
 
-export function begin(lesson: Lesson, mode: LessonState['mode']): LessonState {
-  const session = start(lesson.startingFen)
-  return mode === 'learn' ? { mode, session, explanation: 0 } : { mode, session, hint: false }
+function sections(lesson: Lesson): TeachingSection[] {
+  return 'sections' in lesson ? lesson.sections : [lesson]
 }
 
-export function learnView(lesson: Lesson, { session, explanation }: Learn) {
-  const { moves, cursor } = session
-  const deviation = moves.slice(0, cursor).findIndex((move, i) => move.uci !== lesson.steps[i]?.uci)
-  if (deviation !== -1) return { deviation }
-  const step = lesson.steps[cursor]
+export function begin(lesson: Lesson, mode: LessonState['mode']): LessonState {
+  if (mode === 'learn') {
+    return { mode, session: start(sections(lesson)[0].startingFen), section: 0, explanation: 0 }
+  }
+  const fen = 'exercises' in lesson ? lesson.exercises[0].startingFen : lesson.startingFen
+  return { mode, session: start(fen), exercise: 0, hint: false }
+}
+
+export function learnView(lesson: Lesson, state: Learn) {
+  const { session: { moves, cursor }, explanation, section: index } = state
+  const all = sections(lesson)
+  const section = all[index]
+  const mismatch = moves.slice(0, cursor).findIndex((move, i) => move.uci !== section.steps[i]?.uci)
+  const deviation = mismatch === -1 ? undefined : mismatch
+  const step = deviation === undefined ? section.steps[cursor] : undefined
+  const sectionComplete = deviation === undefined && !step
+  const complete = sectionComplete && index === all.length - 1
+  const frame: Explanation | undefined = deviation !== undefined ? undefined
+    : step?.explanations[explanation] ?? {
+      title: complete ? 'Example complete' : 'Section complete',
+      text: section.conclusion,
+    }
+  const multi = 'sections' in lesson
   return {
-    frame: step?.explanations[explanation] ?? { title: 'Example complete', text: lesson.conclusion },
+    deviation, frame, step, complete, sectionComplete,
+    sectionTitle: multi ? section.title : undefined,
     more: !!step?.explanations[explanation + 1],
-    step,
+    progress: multi ? index + Number(sectionComplete) : cursor,
+    total: multi ? all.length : section.steps.length,
+    label: multi ? 'Sections completed' : 'Moves completed',
+    unit: multi ? 'sections' : 'moves',
+    canGoBack: index > 0 || cursor > 0 || explanation > 0,
+    atStart: index === 0 && cursor === 0,
+  }
+}
+
+export function practiceView(lesson: Lesson, state: Practice) {
+  if ('exercises' in lesson) {
+    const exercise = lesson.exercises[state.exercise]
+    const solved = state.session.cursor > 0
+    const progress = state.exercise + Number(solved)
+    return {
+      objective: exercise.objective, hint: exercise.hint, annotations: exercise.annotations,
+      acceptedMoves: exercise.acceptedMoves, success: solved ? exercise.success : undefined,
+      solved, complete: progress === lesson.exercises.length,
+      progress, total: lesson.exercises.length, label: 'Exercises completed', unit: 'exercises',
+    }
+  }
+  const step = lesson.steps[state.session.cursor]
+  return {
+    objective: step?.objective, hint: step?.hint, annotations: step?.explanations.at(-1)?.annotations,
+    acceptedMoves: step ? [step.uci] : [], success: undefined,
+    solved: false, complete: !step,
+    progress: state.session.cursor, total: lesson.steps.length, label: 'Moves completed', unit: 'moves',
   }
 }
 
@@ -54,11 +121,18 @@ export function attempt(lesson: Lesson, state: LessonState, uci: string): Lesson
   const { session } = state
   if (state.mode === 'learn') return playLearnMove(state, uci)
 
-  const step = lesson.steps[session.cursor]
-  if (!step) return state
+  const view = practiceView(lesson, state)
+  if (view.solved || view.complete) return state
   if (!session.position.legal.some(move => move.uci === uci)) return { ...state, feedback: 'illegal' }
-  if (step.uci !== uci) return { ...state, feedback: 'unexpected' }
+  if (!view.acceptedMoves.includes(uci)) return { ...state, feedback: 'unexpected' }
   return { ...state, session: play(session, uci), feedback: 'correct', hint: false }
+}
+
+export function nextExercise(lesson: Lesson, state: Practice): Practice {
+  const view = practiceView(lesson, state)
+  if (!('exercises' in lesson) || !view.solved || view.complete) return state
+  const exercise = state.exercise + 1
+  return { mode: 'practice', exercise, session: start(lesson.exercises[exercise].startingFen), hint: false }
 }
 
 export function jump(state: Learn, ply: number): Learn {
@@ -67,13 +141,27 @@ export function jump(state: Learn, ply: number): Learn {
 
 export function previous(lesson: Lesson, state: Learn): Learn {
   if (state.explanation > 0) return { ...state, explanation: state.explanation - 1 }
+  const all = sections(lesson)
   const ply = state.session.cursor - 1
-  if (ply < 0 || !lesson.steps[ply]) return state
-  return { ...jump(state, ply), explanation: lesson.steps[ply].explanations.length - 1 }
+  if (ply >= 0) {
+    const step = all[state.section].steps[ply]
+    return step ? { ...jump(state, ply), explanation: step.explanations.length - 1 } : state
+  }
+  if (state.section === 0) return state
+  // Revisit the completed authored line, including its final move and conclusion.
+  const section = state.section - 1
+  const prior = all[section]
+  const session = prior.steps.reduce((current, step) => play(current, step.uci), start(prior.startingFen))
+  return { ...state, section, session, explanation: 0 }
 }
 
 export function advance(lesson: Lesson, state: Learn): Learn {
-  const { more, step } = learnView(lesson, state)
-  if (more) return { ...state, explanation: state.explanation + 1 }
-  return step ? playLearnMove(state, step.uci) : state
+  const view = learnView(lesson, state)
+  if (view.more) return { ...state, explanation: state.explanation + 1 }
+  if (view.step) return playLearnMove(state, view.step.uci)
+  if (view.sectionComplete && !view.complete) {
+    const section = state.section + 1
+    return { ...state, section, session: start(sections(lesson)[section].startingFen), explanation: 0 }
+  }
+  return state
 }
