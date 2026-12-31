@@ -1,0 +1,3 @@
+# Third-party assets and dependencies
+
+Before adding an asset, font, image, audio file, library, or other third-party material, verify its source, license, redistribution and modification rights, compatibility with the intended use, and any attribution requirements. Record the source URL, author, license and version, local file or package, changes, and required attribution in the change introducing it. Include required license texts or notices and make attribution visible where required. Do not assume that content found online is free to use. Do not add material if its rights are unclear. The project's MIT license does not automatically apply to third-party material.
