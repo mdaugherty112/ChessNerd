@@ -1,0 +1,65 @@
+.chessboard {
+  --light-square: #eeeed2;
+  --dark-square: #769656;
+  --last-move: #f3d634a6;
+  --protection: #35a85388;
+  --danger: #e044448c;
+  --teaching-arrow: #16803c;
+  --manual-arrow: #1683d8;
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  grid-template: repeat(8, 1fr) / repeat(8, 1fr);
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: 0 1px 5px #10261a29;
+  user-select: none;
+  -webkit-user-select: none;
+  container-type: inline-size;
+}
+.chessboard .square {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 0;
+  color: #37542e;
+  background: var(--light-square);
+  cursor: default;
+}
+.chessboard .dark { background: var(--dark-square); color: white; }
+.square.movable { cursor: grab; touch-action: none; }
+.square.target { cursor: pointer; }
+.square:focus-visible::after, .square[aria-pressed=true]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 max(3px, .6cqw) #3489db;
+  z-index: 3;
+}
+.square:focus-visible { outline: none; }
+.square:focus-visible::after { border: 2px dashed #182522; }
+.playing-piece { display: block; width: 88%; height: 88%; position: absolute; pointer-events: none; }
+.square .playing-piece { z-index: 1; }
+.square.dragging .playing-piece { opacity: .35; }
+.drag-piece { position: absolute; width: 12.5%; aspect-ratio: 1; transform: translate(-50%,-50%); z-index: 5; pointer-events: none; display: grid; place-items: center; }
+.drag-piece .playing-piece { width: 100%; height: 100%; filter: drop-shadow(0 4px 3px #0005); }
+.square span { position: absolute; pointer-events: none; }
+.previous-square { inset: 0; background: var(--last-move); }
+.in-check { inset: 0; box-shadow: inset 0 0 0 4px #d92c2c; }
+.destination { z-index: 2; border-radius: 50%; }
+.destination.move { background: #166534aa; width: 25%; height: 25%; }
+.destination.capture { inset: 3%; border: max(3px, .8cqw) solid #145c35; }
+.rank, .file { z-index: 2; font: 700 clamp(9px, 2.1cqw, 14px)/1 system-ui; }
+.rank { top: 3%; left: 4%; }
+.file { bottom: 3%; right: 4%; }
+.board-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.promotion h2 { margin: 0 0 16px; }
+.promotion div { display: flex; gap: 6px; }
+.promotion div button { position: relative; background: #eeeed2; width: min(14vw, 68px); aspect-ratio: 1; }
+.promotion footer { justify-content: center; margin-top: 12px; font-size: inherit; }
+.previous-square ~ :is(.rank, .file) { color: #304513; }
+@container (max-width: 410px) {
+  .square:has(.file) .playing-piece { width: 79%; height: 79%; top: 5%; }
+}
