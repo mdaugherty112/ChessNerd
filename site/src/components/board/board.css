@@ -23,11 +23,19 @@
   min-width: 0;
   min-height: 0;
   border-radius: 0;
-  color: #37542e;
-  background: var(--light-square);
+  color: var(--light-coordinate, #000);
+  background-color: var(--light-square);
+  background-image: var(--board-texture, none);
   cursor: default;
 }
-.chessboard .dark { background: var(--dark-square); color: white; }
+.chessboard .dark { background-color: var(--dark-square); color: var(--dark-coordinate, #fff); }
+:is(.chessboard, .board-swatch)[data-texture=wood] {
+  --board-texture: repeating-linear-gradient(12deg, #fff1 0 2px, transparent 3px 7px, #0001 8px 9px, transparent 10px 17px);
+}
+:is(.chessboard, .board-swatch)[data-texture=linen] {
+  --board-texture: repeating-linear-gradient(0deg, #fff2 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, #0001 0 1px, transparent 1px 4px);
+}
 .square.movable { cursor: grab; touch-action: none; }
 .square.target { cursor: pointer; }
 .square:focus-visible::after, .square[aria-pressed=true]::after {
@@ -39,18 +47,33 @@
 }
 .square:focus-visible { outline: none; }
 .square:focus-visible::after { border: 2px dashed #182522; }
-.playing-piece { display: block; width: 88%; height: 88%; position: absolute; pointer-events: none; }
+.playing-piece { display: grid; place-items: center; width: 88%; height: 88%; position: absolute; pointer-events: none; }
+.playing-piece img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 1px #fffd); }
+.piece-id {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff;
+  color: #182522;
+  border: 1px solid #182522;
+  border-radius: 3px;
+  padding: 0 3px;
+  font: 800 clamp(8px, 1.9cqw, 12px)/1.2 system-ui;
+}
+.playing-piece.b .piece-id { background: #24322f; color: #fff; border-color: #fff; }
 .square .playing-piece { z-index: 1; }
 .square.dragging .playing-piece { opacity: .35; }
 .drag-piece { position: absolute; width: 12.5%; aspect-ratio: 1; transform: translate(-50%,-50%); z-index: 5; pointer-events: none; display: grid; place-items: center; }
 .drag-piece .playing-piece { width: 100%; height: 100%; filter: drop-shadow(0 4px 3px #0005); }
 .square span { position: absolute; pointer-events: none; }
-.previous-square { inset: 0; background: var(--last-move); }
+.previous-square { inset: 0; background: var(--last-move); box-shadow: inset 0 0 0 2px #6f5900; }
 .in-check { inset: 0; box-shadow: inset 0 0 0 4px #d92c2c; }
 .destination { z-index: 2; border-radius: 50%; }
-.destination.move { background: #166534aa; width: 25%; height: 25%; }
-.destination.capture { inset: 3%; border: max(3px, .8cqw) solid #145c35; }
-.rank, .file { z-index: 2; font: 700 clamp(9px, 2.1cqw, 14px)/1 system-ui; }
+.destination.move { background: #166534e6; width: 25%; height: 25%; border: 1px solid #fff; }
+.destination.capture { inset: 3%; border: max(3px, .8cqw) solid #145c35; box-shadow: inset 0 0 0 1px #fff, 0 0 0 1px #fff; }
+.rank, .file { z-index: 2; font: 700 clamp(9px, 2.1cqw, 14px)/1 system-ui; text-shadow: 0 0 2px var(--light-square); }
+.dark :is(.rank, .file) { text-shadow: 0 0 2px var(--dark-square); }
 .rank { top: 3%; left: 4%; }
 .file { bottom: 3%; right: 4%; }
 .board-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
@@ -59,7 +82,7 @@
 .highlight {
   inset: 0;
   background: color-mix(in srgb, currentColor 30%, transparent);
-  box-shadow: inset 0 0 0 max(3px, .75cqw) currentColor;
+  box-shadow: inset 0 0 0 1px #fff, inset 0 0 0 max(4px, .85cqw) currentColor;
 }
 .previous-square ~ .highlight { background: transparent; }
 .arrows { width: 100%; height: 100%; fill: currentColor; stroke: #ffffffcf; stroke-width: 2; stroke-linejoin: round; }
@@ -67,7 +90,7 @@
 .promotion div { display: flex; gap: 6px; }
 .promotion div button { position: relative; background: #eeeed2; width: min(14vw, 68px); aspect-ratio: 1; }
 .promotion footer { justify-content: center; margin-top: 12px; font-size: inherit; }
-.previous-square ~ :is(.rank, .file) { color: #304513; }
+.previous-square ~ :is(.rank, .file) { color: #000; }
 @container (max-width: 410px) {
   .square:has(.file) .playing-piece { width: 79%; height: 79%; top: 5%; }
 }

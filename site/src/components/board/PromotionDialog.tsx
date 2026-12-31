@@ -1,8 +1,10 @@
-import { useEffect, useRef } from 'react'
-import type { Move } from '../../chess/rules'
-import { ChessPiece, names } from './ChessPiece'
+import { useEffect, useRef, type ReactNode } from 'react'
+import type { Move, Piece } from '../../chess/rules'
+import { names } from './ChessPiece'
 
-export function PromotionDialog({ choices, onChoose, onCancel }: {
+export function PromotionDialog({ choices, onChoose, onCancel, renderPiece, squareColor }: {
+  renderPiece: (piece: Piece) => ReactNode
+  squareColor: string
   choices: Move[]
   onChoose: (move: Move) => void
   onCancel: () => void
@@ -21,9 +23,9 @@ export function PromotionDialog({ choices, onChoose, onCancel }: {
   }}>
     <h2>Promote pawn</h2>
     <div>
-      {choices.map(move => move.promotion && <button key={move.uci}
+      {choices.map(move => move.promotion && <button key={move.uci} style={{ background: squareColor }}
         aria-label={'Promote to ' + names[move.promotion]} onClick={() => { dialog.current?.close(); onChoose(move) }}>
-        <ChessPiece piece={{ type: move.promotion, color: move.color }} />
+        {renderPiece({ type: move.promotion, color: move.color })}
       </button>)}
     </div>
     <footer><button onClick={() => { dialog.current?.close(); onCancel() }}>Cancel</button></footer>
