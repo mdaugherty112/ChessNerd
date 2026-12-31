@@ -1,8 +1,17 @@
 # Roadmap
 
-1. **Phase 0 — Foundation:** contributor and agent guidance, isolated worktrees, security and licensing policy, CI, and a Pages landing page.
-2. **Discovery:** define learners, learning goals, accessibility needs, and a first usable learning experience; select and document technical dependencies.
-3. **Initial learning experience:** implement the agreed minimum learning flow and automated tests.
-4. **Iteration:** improve lessons and usability using feedback, while maintaining accessibility, security, and performance.
+Phase 0 established the contribution workflow, required checks and GitHub Pages hosting.
 
-Later phases are directional and require separate decisions and review.
+## Phase 1
+
+Each milestone has its own worktree and pull request. Start dependent work from the latest merged main.
+
+1. **Application shell** — Browse the complete hierarchy, share topic links and switch appearance on desktop, tablet or phone.
+2. **Rules and board** — Verify legal click and drag moves, promotion, castling, en passant, FEN, SAN, flipping, reset, numbered history and playback.
+3. **Annotations** — Verify contextual teaching overlays, accessible descriptions, right-click and touch gestures, color selection and clearing user marks.
+4. **Lesson engine** — Exercise Learn, Practice and Challenge with one original example and verify feedback against the current position.
+5. **Piece fundamentals** — Teach movement and capturing for each of the six pieces with original examples and exercises.
+6. **Notation and classifications** — Cover all five notation topics. Distinguish standard symbols from nine manually authored ChessNerd categories with original icons.
+7. **Acceptance** — Check keyboards, screen readers, browsers, small screens, deployment and asset records across the complete experience.
+
+Opening Academy, Middlegame, Tactics & Patterns, Endgames, Board Vision and Practice Arena remain future modules. Engine grading and PGN import/export are deferred.

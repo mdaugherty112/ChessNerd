@@ -1,29 +1,14 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="ChessNerd is an open-source chess learning project.">
-  <title>ChessNerd — Learn chess with curiosity</title>
-  <style>
-    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #172b23; background: #f4f5ec; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; }
-    main { box-sizing: border-box; width: min(100%, 48rem); padding: 3rem 1.5rem; }
-    .mark { font-size: 3rem; line-height: 1; }
-    .eyebrow { color: #36634a; font-size: .85rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-    h1 { font-size: clamp(3rem, 12vw, 5.5rem); letter-spacing: -.05em; line-height: 1; margin: .4em 0; }
-    p { font-size: 1.2rem; line-height: 1.6; max-width: 36rem; }
-    a { color: #245d3b; font-weight: 700; text-underline-offset: .2em; }
-    a:focus-visible { outline: 3px solid #245d3b; outline-offset: 4px; }
-  </style>
-</head>
-<body>
-  <main>
-    <div class="mark" aria-hidden="true">♞</div>
-    <p class="eyebrow">An open-source project</p>
-    <h1>ChessNerd</h1>
-    <p>Learn chess with curiosity. We’re building an interactive learning platform, one thoughtful move at a time.</p>
-    <p>We’re laying the foundations now. Follow our progress and contribute on <a href="https://github.com/mdaugherty112/ChessNerd">GitHub</a>.</p>
-  </main>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Explore chess fundamentals and learn how each piece moves with ChessNerd." />
+    <title>ChessNerd</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Enable JavaScript to explore the ChessNerd library.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>

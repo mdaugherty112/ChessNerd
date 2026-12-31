@@ -1,0 +1,65 @@
+export type Topic = {
+  id: string
+  title: string
+  children?: Topic[]
+  summary?: string
+}
+
+export const pieces = [
+  { id: 'pawn', title: 'Pawn', summary: 'Moves forward and captures diagonally.' },
+  { id: 'knight', title: 'Knight', summary: 'Moves in an L shape and can jump over pieces.' },
+  { id: 'bishop', title: 'Bishop', summary: 'Slides diagonally on one color.' },
+  { id: 'rook', title: 'Rook', summary: 'Travels along ranks and files.' },
+  { id: 'queen', title: 'Queen', summary: 'Combines the moves of a rook and a bishop.' },
+  { id: 'king', title: 'King', summary: 'Steps one square in any direction, out of danger.' },
+]
+
+export const movement = { id: 'piece-movement', title: 'Piece Movement', children: pieces }
+
+export const library: Topic[] = [
+  {
+    id: 'fundamentals', title: 'Chess Fundamentals',
+    children: [
+      { id: 'coordinates', title: 'Board & Coordinates' },
+      movement,
+      { id: 'captures', title: 'Capturing Pieces' },
+      { id: 'special-moves', title: 'Special Moves' },
+      { id: 'check', title: 'Check & Checkmate' },
+      {
+        id: 'notation', title: 'Notation & Symbols',
+        children: [
+          { id: 'algebraic', title: 'Algebraic Notation' },
+          { id: 'move-symbols', title: 'Move Evaluation Symbols' },
+          { id: 'position-evaluation', title: 'Position Evaluation' },
+          { id: 'move-history', title: 'Reading Move History' },
+          { id: 'analysis', title: 'Understanding Engine Analysis' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'openings', title: 'Opening Academy',
+    children: [
+      { id: 'white', title: 'White Repertoire' },
+      { id: 'black', title: 'Black Repertoire' },
+      { id: 'principles', title: 'Opening Principles' },
+    ],
+  },
+  { id: 'middlegame', title: 'Middlegame' },
+  { id: 'tactics', title: 'Tactics & Patterns' },
+  { id: 'endgames', title: 'Endgames' },
+  { id: 'vision', title: 'Board Vision' },
+  { id: 'practice', title: 'Practice Arena' },
+]
+
+function findPath(id: string, topics: Topic[]): Topic[] | undefined {
+  for (const topic of topics) {
+    if (id === topic.id) return [topic]
+    const path = topic.children && findPath(id, topic.children)
+    if (path) return [topic, ...path]
+  }
+}
+
+export function pathFor(hash: string) {
+  return findPath(hash.slice(1), library) ?? [library[0], movement]
+}
