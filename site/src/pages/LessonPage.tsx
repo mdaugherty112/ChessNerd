@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { ContextualText } from '../glossary/GlossaryPage'
 import { Icon, Piece } from '../Artwork'
 import { Chessboard } from '../components/board/Chessboard'
 import { NotationReference } from '../components/NotationReference'
@@ -150,7 +151,7 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
               </CompletionPanel>}
               {learn?.frame && !learn.complete && <>
                 <h2>{learn.frame.title}</h2>
-                <p>{learn.frame.text}</p>
+                <p><ContextualText text={learn.frame.text} appearance={appearance} /></p>
                 {learn.frame.reference && <NotationReference reference={learn.frame.reference} appearance={appearance} />}
 
               </>}
@@ -169,7 +170,7 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
                     {practice.question.choices.map(choice => <button key={choice} className="secondary"
                       onClick={() => setState(current => answerQuestion(lesson, current, choice))}>{choice}</button>)}
                   </div>}
-                  {practice.success && <p>{practice.success}</p>}
+                  {practice.success && <p><ContextualText text={practice.success} appearance={appearance} /></p>}
                   {state.feedback === 'illegal' &&
                     <p className="retry">That move is illegal. Select a piece and try a marked destination.</p>}
                   {state.feedback === 'unexpected' &&

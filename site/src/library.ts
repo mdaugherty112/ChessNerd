@@ -1,3 +1,5 @@
+import { glossaryById } from './glossary/data'
+
 export type Topic = {
   id: string
   title: string
@@ -37,6 +39,8 @@ export const notation = { id: 'notation', title: 'Notation & Symbols', children:
   { id: 'analysis', title: 'Understanding Engine Analysis' },
 ] }
 
+export const glossaryTopic: Topic = { id: "glossary", title: "Chess Glossary" }
+
 export const library: Topic[] = [
   {
     id: 'fundamentals', title: 'Chess Fundamentals',
@@ -61,6 +65,7 @@ export const library: Topic[] = [
   { id: 'tactics', title: 'Tactics & Patterns' },
   { id: 'endgames', title: 'Endgames' },
   { id: 'vision', title: 'Board Vision' },
+  glossaryTopic,
   { id: 'practice', title: 'Practice Arena' },
 ]
 
@@ -72,6 +77,8 @@ function findPath(id: string, topics: Topic[]): Topic[] | undefined {
   }
 }
 
-export function pathFor(hash: string) {
+export function pathFor(hash: string): Topic[] {
+  const term = hash.startsWith('#glossary-') && glossaryById.get(hash.slice(10))
+  if (term) return [glossaryTopic, { id: 'glossary-' + term.id, title: term.name }]
   return findPath(hash.slice(1), library) ?? [library[0], movement]
 }

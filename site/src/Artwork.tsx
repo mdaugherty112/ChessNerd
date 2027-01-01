@@ -28,6 +28,7 @@ const icons: Record<string, string> = {
   tactics: 'M14 2 4 14h7l-1 8 10-12h-7z',
   endgames: 'M4 21h16M6 17h12l3-11-6 5-3-8-3 8-6-5z',
   vision: 'M2 12q10-15 20 0-10 15-20 0M12 9a3 3 0 1 0 .01 0',
+  glossary: 'M4 3h13l3 3v15H4zM8 8h8M8 12h8M8 16h5',
   practice: 'M12 3a9 9 0 1 0 .01 0M12 7a5 5 0 1 0 .01 0M12 11v2',
 }
 
