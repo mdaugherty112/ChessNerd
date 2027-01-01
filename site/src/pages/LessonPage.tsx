@@ -1,10 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Icon, Piece } from '../Artwork'
 import { Chessboard } from '../components/board/Chessboard'
 import { MoveHistory } from '../components/MoveHistory'
 import { PlaybackControls } from '../components/PlaybackControls'
 import { CompletionPanel } from '../components/CompletionPanel'
 import { CourseNavigation } from '../components/CourseNavigation'
+import { withKingSafety } from '../chess/kingSafety'
 import { outcomeFacts } from '../chess/outcomes'
 import { CourseProgress } from '../components/CourseProgress'
 import { coursePosition } from '../courses'
@@ -50,7 +51,12 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
   }
   const move = (uci: string) => setState(current => attempt(lesson, current, uci))
   const diagram = learn?.frame?.diagram
-  const annotations = state.mode === 'practice' && (state.hint || practice?.question) ? practice?.annotations : learn?.frame?.annotations
+  const baseAnnotations = state.mode === 'practice' && (state.hint || practice?.question) ? practice?.annotations : learn?.frame?.annotations
+  const showKingSafety = learn?.showKingSafety || (state.mode === 'practice' && (
+    (state.hint && (practice?.kingSafety === 'hint' || practice?.kingSafety === 'both')) ||
+    (practice?.solved && (practice.kingSafety === 'result' || practice.kingSafety === 'both'))))
+  const annotations = useMemo(() => showKingSafety ? withKingSafety(position, baseAnnotations) : baseAnnotations,
+    [position, baseAnnotations, showKingSafety])
   const course = coursePosition(lessonId)!
   const nextLesson = course.course.lessons[course.index + 1]
   useEffect(() => {
@@ -117,6 +123,14 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
                   drawFacts.fivefold || drawFacts.seventyFiveMove ? ' · Automatic draw threshold' :
                   drawFacts.threefold || drawFacts.fiftyMove ? ' · Draw claim threshold' : ''}
               </p>}
+              {showKingSafety && <p className="king-safety-legend">
+                {appearance.annotations.protection && <span><i className="escape" /> Legal king escape</span>}
+                {appearance.annotations.attacks && <>
+                  <span><i className="attacked" /> Attacked destination</span>
+                  <span><i className="occupied" /> Friendly piece blocks</span>
+                </>}
+                <span>{position.check ? 'King is in check' : 'King is not in check'} · {position.legal.length} legal {position.legal.length === 1 ? 'move' : 'moves'} overall</span>
+              </p>}
               {learn?.sectionTitle && <p className="section-title">{learn.sectionTitle}</p>}
               {deviation !== undefined && <>
                 <h2>Explore the position</h2>
@@ -124,7 +138,7 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
               </>}
               {learn?.complete && <CompletionPanel
                 title={nextLesson ? 'Lesson complete' : 'Course complete'}
-                summary={nextLesson
+                summary={showKingSafety && learn.frame ? learn.frame.text : nextLesson
                   ? lessonSummary(course.lesson.title, course.lesson.summary)
                   : `You finished the final lesson in ${course.course.title}. ${lessonSummary(course.lesson.title, course.lesson.summary)}`}>
                 <button className="action" onClick={() => setState(begin(lesson, 'practice'))}>Start Practice</button>
@@ -141,7 +155,7 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
                 {complete ? <CompletionPanel
                   title={nextLesson ? 'Practice complete' : 'Course complete'}
                   summary={nextLesson
-                    ? `You completed ${practice.progress} of ${practice.total} exercises in ${lesson.title}.`
+                    ? `You completed ${practice.progress} of ${practice.total} exercises in ${lesson.title}. ${showKingSafety ? practice.success ?? '' : ''}`
                     : `You completed the final ${lesson.title} lesson and all ${practice.total} exercises in ${course.course.title}.`}>
                   {nextLesson && <a className="action" href={'#' + nextLesson.id}>Next Lesson: {nextLesson.title} <Icon name="arrow" /></a>}
                 </CompletionPanel> : <>

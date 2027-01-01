@@ -7,6 +7,7 @@ export type ArrowColor = 'green' | 'red' | 'blue'
 export type InstructionalArrow = { from: Square, to: Square, color: ArrowColor, shape?: 'knight', offset?: number }
 export type Annotations = {
   squares?: Partial<Record<Square, SquareMark>>
+  squareLabels?: Partial<Record<Square, string>>
   arrows?: InstructionalArrow[]
 }
 

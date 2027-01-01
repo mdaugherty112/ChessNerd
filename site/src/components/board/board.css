@@ -144,7 +144,7 @@
   opacity: 1;
 }
 /* Old marks fade as the move starts. New marks become visible after arrival. */
-.chessboard[data-motion=moving] :is(.previous-square, .highlight) { opacity: 0; }
+.chessboard[data-motion=moving] :is(.previous-square, .highlight, .in-check) { opacity: 0; }
 .previous-square ~ .teaching-square { background: transparent; }
 :is(.arrows, .departing-arrows) { width: 100%; height: 100%; fill: currentColor; stroke: #ffffffcf; stroke-width: 2; stroke-linejoin: round; }
 .arrows.teaching-enter {
