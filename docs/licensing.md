@@ -17,4 +17,6 @@ React, React DOM and Scheduler share the same [copyright and permission notice](
 
 Development tools include Vite, Vitest and the Node and React type definitions (MIT), plus TypeScript and Playwright Test (Apache-2.0). These tools and the Chromium test browser are excluded from the deployed files.
 
-The ten Move Evaluation Symbols in `site/src/components/EvaluationIcon.tsx` are original ChessNerd SVG components under the repository MIT license. Their shapes, circular backgrounds and palette are authored for ChessNerd. The introductory move evaluation classifications and demonstration positions are original instructional examples, with no third-party icon assets or engine dependency.
+The eleven Move Evaluation Symbols in `site/src/components/EvaluationIcon.tsx` are original ChessNerd SVG components under the repository MIT license. Their shapes, circular backgrounds and palette are authored for ChessNerd. The introductory move evaluation classifications and demonstration positions are original instructional examples, with no third-party icon assets or engine dependency.
+
+The Tricky icon uses an original winding-arrow path in the same SVG component and is covered by the repository MIT license.

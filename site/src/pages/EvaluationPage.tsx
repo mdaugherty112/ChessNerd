@@ -71,7 +71,7 @@ export function EvaluationPage({ appearance, progress, onProgress }: {
     <p className="evaluation-intro">Explore illustrative move judgments. Modern analysis labels vary between platforms and positions; these examples explain specific ideas without engine scores. Traditional move-quality symbols are written as commentary alongside SAN.</p>
     <details className="traditional-annotations">
       <summary>Traditional move-quality annotations</summary>
-      <p>These symbols express a commentator’s judgment. Modern classifications use their own definitions and thresholds, so a traditional symbol does not always correspond to a specific modern label.</p>
+      <p>These symbols express a commentator’s judgment. The traditional !? means an interesting move. ChessNerd’s Tricky label describes a deceptive practical decision independently of the move’s quality. Modern classifications use their own definitions and thresholds, so a traditional symbol does not always correspond to a specific modern label.</p>
       <table aria-label="Traditional annotation symbols">
         <thead><tr><th scope="col">Symbol</th><th scope="col">Meaning</th></tr></thead>
         <tbody>{[['!', 'Strong move'], ['!!', 'Exceptional move'], ['?', 'Mistake'], ['??', 'Serious mistake'],
@@ -102,8 +102,8 @@ export function EvaluationPage({ appearance, progress, onProgress }: {
           <h2>{example.title}</h2>
           <p>{alternative ? example.alternative!.text : session.cursor ? example.consequence : example.explanation}</p>
           <p className="section-title">{session.position.status}</p>
-          {!done && <button className="action" onClick={advance}>{alternative ? 'Play Better Move' : session.cursor ? 'Show Consequence' : 'Play Demonstration'}</button>}
-          {example.alternative && !alternative && session.cursor > 0 && <button className="secondary" onClick={better}>Show Better Move</button>}
+          {!done && <button className="action" onClick={advance}>{alternative ? (example.alternative?.saferReply ? 'Play Reply Line' : 'Play Better Move') : session.cursor ? 'Show Consequence' : 'Play Demonstration'}</button>}
+          {example.alternative && !alternative && session.cursor > 0 && <button className="secondary" onClick={better}>{example.alternative.saferReply ? 'Show Safer Reply' : 'Show Better Move'}</button>}
           {alternative && <button className="secondary" onClick={() => load(category, exampleIndex)}>Return to Example</button>}
           <button className="secondary" onClick={() => load(category, (exampleIndex + 1) % classification.examples.length)}>Next Example</button>
           <button className="secondary" onClick={() => load((category + 1) % classifications.length, 0)}>Next Classification</button>

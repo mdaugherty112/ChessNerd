@@ -83,7 +83,7 @@ test('evaluation playback, alternative, mobile, and Learn-only completion persis
   await page.setViewportSize({ width: 1440, height: 1000 })
   await page.goto('./#move-symbols')
   const list = page.getByLabel('Move classifications')
-  await expect(list.getByRole('button')).toHaveCount(10)
+  await expect(list.getByRole('button')).toHaveCount(classifications.length)
   await expect(list.getByRole('button', { name: /Brilliant/ })).toBeVisible()
   await action(page, 'Play Demonstration').click()
   await expect(page.locator('.evaluation-badge svg')).toHaveAccessibleName('Brilliant')
@@ -98,9 +98,10 @@ test('evaluation playback, alternative, mobile, and Learn-only completion persis
       await action(page, 'Play Demonstration').click()
       for (let i = 1; i < example.line.length; i++) await action(page, 'Show Consequence').click()
       if (example.alternative) {
-        await action(page, 'Show Better Move').click()
-        await action(page, 'Play Better Move').click()
-        for (let i = 1; i < example.alternative.line.length; i++) await action(page, 'Play Better Move').click()
+        const showAlternative = example.alternative.saferReply ? 'Show Safer Reply' : 'Show Better Move'
+        const playAlternative = example.alternative.saferReply ? 'Play Reply Line' : 'Play Better Move'
+        await action(page, showAlternative).click()
+        for (let i = 0; i < example.alternative.line.length; i++) await action(page, playAlternative).click()
       }
       if (index < classification.examples.length - 1) await action(page, 'Next Example').click()
     }
@@ -141,4 +142,44 @@ test('new lesson titles, boards and controls fit a narrow dark-mode phone', asyn
       await page.screenshot({ path: info.outputPath('notation-mobile-dark.png'), fullPage: true })
     }
   }
+})
+
+test('Tricky displays its original icon, accessible definition, conditional line and safer reply', async ({ page }, info) => {
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 1440, height: 920 })
+  await page.goto('./#move-symbols')
+  const tricky = page.getByRole('button', { name: 'Tricky', exact: true })
+  await tricky.focus()
+  await expect(tricky).toHaveAttribute('title', /deceptive threat.*!\?/)
+  await expect(page.locator('.evaluation-definition')).toContainText('practical difficulty')
+  await tricky.click()
+  await expect(tricky).toHaveAttribute('aria-pressed', 'true')
+  await expect(guide(page)).toContainText('The poisoned pawn')
+  await action(page, 'Play Demonstration').click()
+  await expect(page.locator('.evaluation-badge svg')).toHaveAccessibleName('Tricky')
+  await expect(page.getByRole('table', { name: 'Move history' }).getByRole('img', { name: 'Tricky' })).toBeVisible()
+  await expect(guide(page)).toContainText('forks the king and queen')
+  await expect(guide(page)).toContainText('0 / 23 examples reviewed')
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await page.screenshot({ path: info.outputPath('tricky-desktop.png'), fullPage: true })
+  await action(page, 'Show Safer Reply').click()
+  await expect(guide(page)).toContainText('decline the pawn')
+  for (let index = 0; index < 4; index++) await action(page, 'Play Reply Line').click()
+  await expect(page.getByRole('table', { name: 'Move history' })).toContainText('Qxf6')
+  await expect(guide(page)).toContainText('0 / 23 examples reviewed')
+  await page.setViewportSize({ width: 390, height: 880 })
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' })
+  await page.getByRole('button', { name: 'Flip board' }).click()
+  await page.evaluate(() => window.scrollTo(0, 0))
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  await page.screenshot({ path: info.outputPath('tricky-mobile.png'), fullPage: true })
+  await action(page, 'Next Example').click()
+  await expect(guide(page)).toContainText('The apparent queen sacrifice')
+  await action(page, 'Next Example').click()
+  await expect(guide(page)).toContainText('Divert the back-rank defender')
+  await expect(action(page, 'Start Practice')).toHaveCount(0)
+  expect(errors).toEqual([])
 })

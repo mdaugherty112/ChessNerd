@@ -165,7 +165,7 @@
 .question-options { display: grid; gap: 6px; }
 .guide .question-options button { margin-top: 6px; padding: 8px; }
 .evaluation-intro { color: var(--muted); line-height: 1.5; }
-.evaluation-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; margin-top: 16px; }
+.evaluation-list { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; margin-top: 16px; }
 .evaluation-list button { display: flex; flex-direction: column; gap: 4px; padding: 9px 3px; border: 1px solid var(--rule); background: var(--paper); font-size: 13px; font-weight: 600; }
 .evaluation-list button[aria-pressed=true] { border-color: var(--accent); background: var(--tint); }
 .evaluation-icon { width: 32px; height: 32px; flex: none; vertical-align: middle; }
@@ -180,7 +180,7 @@
   .evaluation-list { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
 }
 
-@media (min-width: 1400px) { .evaluation-list { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
+@media (min-width: 1400px) { .evaluation-list { grid-template-columns: repeat(11, minmax(0, 1fr)); } }
 
 .history .history-position { padding: 0 14px 11px; text-align: left; font-size: 12px; }
 .history button[data-future=true] { color: var(--muted); border: 1px dashed var(--rule); }
