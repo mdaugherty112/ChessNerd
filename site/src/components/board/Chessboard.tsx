@@ -24,6 +24,7 @@ type Props = {
   onMove?: (uci: string) => void
   onIllegalMove?: () => void
   instructional?: Annotations
+  assessment?: Pick<Annotations, 'squares' | 'squareLabels'>
   manual?: ReactNode
   allowAnnotations?: boolean
   showCoordinates?: boolean
@@ -35,7 +36,7 @@ type Props = {
 type Press = { id: number, from: Square, x: number, y: number }
 type Drag = { from: Square, x: number, y: number }
 
-export function Chessboard({ position, last, flipped, onMove, onIllegalMove, instructional, manual,
+export function Chessboard({ position, last, flipped, onMove, onIllegalMove, instructional, assessment, manual,
   allowAnnotations = true, showCoordinates = true, onSquareSelect, selectedSquares = [],
   appearance = defaultAppearance, label = 'Chessboard', motionScope = '',
   renderPiece = piece => <ChessPiece piece={piece} collection={appearance.collection} labels={appearance.labels} /> }: Props) {
@@ -157,11 +158,11 @@ export function Chessboard({ position, last, flipped, onMove, onIllegalMove, ins
         const recent = !!game && (last?.from === square || last?.to === square)
         const check = !!game?.check && piece?.type === 'k' && piece.color === game.turn
         const mark = instructional?.squares?.[square]
-        const highlight = mark && visibleColor(mark) ? mark : undefined
+        const highlight = assessment?.squares?.[square] ?? (mark && visibleColor(mark) ? mark : undefined)
         const label = [
           square, piece ? (piece.color === 'w' ? 'White ' : 'Black ') + names[piece.type] : 'empty',
           recent && 'last move', check && 'in check', highlight && (highlight === 'occupied' ? 'occupied by friendly piece' : 'highlighted ' + highlight),
-          highlight && instructional?.squareLabels?.[square],
+          highlight && (assessment?.squareLabels?.[square] ?? instructional?.squareLabels?.[square]),
           annotations.highlights[square] && 'manual ' + annotations.highlights[square] + ' highlight',
           target && (target.capture ? 'legal capture' : 'legal destination'),
         ].filter(Boolean).join(', ')
@@ -192,7 +193,7 @@ export function Chessboard({ position, last, flipped, onMove, onIllegalMove, ins
             if (next) focusSquare(next)
           }}>
           <BoardOverlay key={markerScope} last={recent && annotationStyle.lastMove} check={check} target={target && (target.capture ? 'capture' : 'move')} />
-          {(['green', 'red', 'occupied'] as const).map(color => <span key={markerScope + color}
+          {(['green', 'red', 'yellow', 'occupied'] as const).map(color => <span key={markerScope + color}
             className={'teaching-square ' + color + (highlight === color ? ' highlight' : '')} />)}
           {piece && <span key={movement || restored ? motion?.id : 'piece'}
             className={['piece-slot', movement && 'piece-moving', restored && 'piece-restored'].filter(Boolean).join(' ')}

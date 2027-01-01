@@ -1,4 +1,4 @@
-import { activities } from './vision/activities'
+import { activities, memoryTopic } from './vision/activities'
 import { glossaryById } from './glossary/data'
 
 export type Topic = {
@@ -79,7 +79,7 @@ export const library: Topic[] = [
   { id: 'middlegame', title: 'Middlegame' },
   { id: 'tactics', title: 'Tactics & Patterns', children: [fundamentalTactics, coordination, { id: 'advanced-tactics', title: 'Advanced Tactics' }] },
   { id: 'endgames', title: 'Endgames' },
-  { id: 'vision', title: 'Board Vision & Visualization', children: activities.map(({ id, title, summary }) => ({ id, title, summary })) },
+  { id: 'vision', title: 'Board Vision & Visualization', children: [...activities.map(({ id, title, summary }) => ({ id, title, summary })), memoryTopic] },
   glossaryTopic,
   { id: 'practice', title: 'Practice Arena' },
 ]
