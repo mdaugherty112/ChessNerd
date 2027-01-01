@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Icon, Piece } from '../Artwork'
 import { Chessboard } from '../components/board/Chessboard'
+import { NotationReference } from '../components/NotationReference'
 import { MoveHistory } from '../components/MoveHistory'
 import { PlaybackControls } from '../components/PlaybackControls'
 import { CompletionPanel } from '../components/CompletionPanel'
@@ -149,6 +150,7 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
               {learn?.frame && !learn.complete && <>
                 <h2>{learn.frame.title}</h2>
                 <p>{learn.frame.text}</p>
+                {learn.frame.reference && <NotationReference reference={learn.frame.reference} appearance={appearance} />}
 
               </>}
               {state.mode === 'practice' && practice && <>

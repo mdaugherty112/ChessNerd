@@ -193,3 +193,20 @@
 .king-safety-legend .escape { color: #168342; background: #16834233; }
 .king-safety-legend .attacked { color: #cf2828; background: #cf282833; }
 .king-safety-legend .occupied { color: var(--muted); background: repeating-linear-gradient(135deg, transparent 0 2px, currentColor 2px 3px); }
+
+.notation-reference { margin: 14px 0; display: grid; gap: 12px; }
+.notation-pieces, .traditional-annotations table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+.notation-pieces :is(th,td), .traditional-annotations :is(th,td) { border-bottom: 1px solid var(--rule); padding: 6px 3px; }
+.notation-pieces thead, .traditional-annotations thead { color: var(--muted); }
+.notation-piece { display: flex; align-items: center; gap: 5px; }
+.notation-piece .playing-piece { position: relative; width: 24px; height: 24px; flex: none; }
+.notation-breakdown { border: 1px solid var(--rule); border-radius: 9px; padding: 9px; background: var(--bg); }
+.notation-breakdown > strong { font-size: 19px; color: var(--text); }
+.notation-breakdown dl { margin: 7px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(82px, 1fr)); gap: 5px; }
+.notation-breakdown dl > div { border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); padding: 6px; }
+.notation-breakdown dt { font-weight: 750; color: var(--accent); font-size: 16px; }
+.notation-breakdown dd { font-size: 11px; color: var(--muted); margin: 2px 0 0; }
+.traditional-annotations { border: 1px solid var(--rule); border-radius: 10px; background: var(--paper); padding: 12px; margin: 12px 0; }
+.traditional-annotations summary { font-weight: 650; cursor: pointer; }
+.traditional-annotations p { margin: 10px 0; color: var(--muted); font-size: 14px; }
+.traditional-annotations table { max-width: 440px; }

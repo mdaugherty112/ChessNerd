@@ -1,5 +1,6 @@
 import { play, seek, start, type Session } from '../chess/session'
 import type { InstructionalDiagram } from '../chess/diagram'
+import type { NotationReferenceData } from '../components/NotationReference'
 import type { Annotations } from '../components/board/InstructionalOverlay'
 
 export type Explanation = {
@@ -7,6 +8,7 @@ export type Explanation = {
   text: string
   annotations?: Annotations
   diagram?: InstructionalDiagram
+  reference?: NotationReferenceData
 }
 
 export type Demonstration = {

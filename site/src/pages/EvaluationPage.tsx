@@ -68,7 +68,17 @@ export function EvaluationPage({ appearance, progress, onProgress }: {
   const color = negative && !alternative ? 'red' : 'green'
   return <article className="lesson evaluation">
     <div className="lesson-heading"><h1>Move Evaluation Symbols</h1></div>
-    <p className="evaluation-intro">Explore illustrative move judgments. Modern analysis labels vary between platforms and positions; these examples explain specific ideas without engine scores. Traditional symbols such as ! and ? are commentary, separate from SAN.</p>
+    <p className="evaluation-intro">Explore illustrative move judgments. Modern analysis labels vary between platforms and positions; these examples explain specific ideas without engine scores. Traditional move-quality symbols are written as commentary alongside SAN.</p>
+    <details className="traditional-annotations">
+      <summary>Traditional move-quality annotations</summary>
+      <p>These symbols express a commentator’s judgment. Modern classifications use their own definitions and thresholds, so a traditional symbol does not always correspond to a specific modern label.</p>
+      <table aria-label="Traditional annotation symbols">
+        <thead><tr><th scope="col">Symbol</th><th scope="col">Meaning</th></tr></thead>
+        <tbody>{[['!', 'Strong move'], ['!!', 'Exceptional move'], ['?', 'Mistake'], ['??', 'Serious mistake'],
+          ['!?', 'Interesting move'], ['?!', 'Dubious move']].map(([symbol, meaning]) =>
+            <tr key={symbol}><th scope="row"><code>{symbol}</code></th><td>{meaning}</td></tr>)}</tbody>
+      </table>
+    </details>
     <div className="evaluation-list" aria-label="Move classifications">
       {classifications.map((item, index) => <button key={item.id} aria-label={item.title} aria-pressed={category === index}
         onClick={() => load(index, 0)} onMouseEnter={() => setDefinition(index)} onMouseLeave={() => setDefinition(undefined)}
