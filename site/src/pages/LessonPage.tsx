@@ -3,7 +3,8 @@ import { Icon, Piece } from '../Artwork'
 import { Chessboard } from '../components/board/Chessboard'
 import { MoveHistory } from '../components/MoveHistory'
 import { PlaybackControls } from '../components/PlaybackControls'
-import { advance, attempt, begin, jump, learnView, nextExercise, previous, practiceView, type Lesson } from '../lessons/lesson'
+import { advance, attempt, begin, jump, learnView, nextExercise, previous, practiceView, resetBoard,
+  retryExercise, type Lesson } from '../lessons/lesson'
 import type { Appearance } from '../appearance'
 import { useAnimationDuration } from '../useAnimationDuration'
 import './lesson.css'
@@ -26,7 +27,18 @@ export function LessonPage({ lesson, portrait, appearance }: { lesson: Lesson, p
   const onSeek = state.mode === 'learn' ? (ply: number) => setState(jump(state, ply)) : undefined
   const reset = () => {
     setResetCount(count => count + 1)
-    setState(begin(lesson, state.mode))
+    setState(current => resetBoard(lesson, current))
+  }
+  const retry = () => {
+    setResetCount(count => count + 1)
+    setState(current => current.mode === 'practice' ? retryExercise(lesson, current) : current)
+  }
+  const restartPractice = () => {
+    if (state.mode !== 'practice') return
+    const progressed = state.completedExercises.length > 0 || state.session.cursor > 0
+    if (progressed && !window.confirm('Restart this practice session? Its exercise progress will be cleared.')) return
+    setResetCount(count => count + 1)
+    setState(begin(lesson, 'practice'))
   }
   const move = (uci: string) => setState(current => attempt(lesson, current, uci))
   const diagram = learn?.frame?.diagram
@@ -117,7 +129,7 @@ export function LessonPage({ lesson, portrait, appearance }: { lesson: Lesson, p
                 <button className="secondary" onClick={() => setState(previous(lesson, state))}>Previous Step</button>}
             </>)}
           {state.mode === 'practice' && practice && <>
-            {complete ? <button className="action" onClick={reset}>Restart Practice</button>
+            {complete ? <button className="action" onClick={restartPractice}>Restart Practice</button>
               : practice.solved ? <button className="action" onClick={() => setState(nextExercise(lesson, state))}>
                 Next Exercise <Icon name="arrow" />
               </button>
@@ -125,6 +137,8 @@ export function LessonPage({ lesson, portrait, appearance }: { lesson: Lesson, p
                 onClick={() => setState({ ...state, hint: !state.hint })}>
                 {state.hint ? 'Hide Hint' : 'Show Hint'}
               </button>}
+            {(practice.solved || complete) &&
+              <button className="secondary" onClick={retry}>Retry Exercise</button>}
             <button className="secondary" onClick={() => setState(begin(lesson, 'learn'))}>Back to Learn</button>
           </>}
         </section>
