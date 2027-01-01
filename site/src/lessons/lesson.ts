@@ -24,7 +24,8 @@ export type TeachingSection = {
 export type Exercise = {
   startingFen: string
   objective: string
-  acceptedMoves: [string, ...string[]]
+  acceptedMoves: string[]
+  question?: { choices: string[], answer: string }
   hint: string
   annotations?: Annotations
   success: string
@@ -99,10 +100,10 @@ export function practiceView(lesson: Lesson, state: Practice) {
   const progress = state.completedExercises.length
   if ('exercises' in lesson) {
     const exercise = lesson.exercises[state.exercise]
-    const solved = state.session.cursor > 0
+    const solved = exercise.question ? state.feedback === "correct" : state.session.cursor > 0
     return {
       objective: exercise.objective, hint: exercise.hint, annotations: exercise.annotations,
-      acceptedMoves: exercise.acceptedMoves, success: solved ? exercise.success : undefined,
+      question: exercise.question, acceptedMoves: exercise.acceptedMoves, success: solved ? exercise.success : undefined,
       solved, complete: solved && progress === total,
       progress, total, label: 'Exercises completed', unit: 'exercises',
     }
@@ -110,7 +111,7 @@ export function practiceView(lesson: Lesson, state: Practice) {
   const step = lesson.steps[state.session.cursor]
   return {
     objective: step?.objective, hint: step?.hint, annotations: step?.explanations.at(-1)?.annotations,
-    acceptedMoves: step ? [step.uci] : [], success: undefined,
+    question: undefined, acceptedMoves: step ? [step.uci] : [], success: undefined,
     solved: false, complete: !step && progress === total,
     progress, total, label: 'Moves completed', unit: 'moves',
   }
@@ -128,13 +129,23 @@ export function attempt(lesson: Lesson, state: LessonState, uci: string): Lesson
   }
 
   const view = practiceView(lesson, state)
-  if (view.solved || view.complete) return state
+  if (view.solved || view.complete || view.question) return state
   if (!session.position.legal.some(move => move.uci === uci)) return { ...state, feedback: 'illegal' }
   if (!view.acceptedMoves.includes(uci)) return { ...state, feedback: 'unexpected' }
   const index = 'exercises' in lesson ? state.exercise : state.session.cursor
   const completedExercises = state.completedExercises.includes(index)
     ? state.completedExercises : [...state.completedExercises, index]
   return { ...state, session: play(session, uci), completedExercises, feedback: 'correct', hint: false }
+}
+
+export function answerQuestion(lesson: Lesson, state: LessonState, answer: string): LessonState {
+  if (state.mode !== 'practice') return state
+  const view = practiceView(lesson, state)
+  if (!view.question || view.solved || !view.question.choices.includes(answer)) return state
+  if (answer !== view.question.answer) return { ...state, feedback: 'unexpected' }
+  const completedExercises = state.completedExercises.includes(state.exercise)
+    ? state.completedExercises : [...state.completedExercises, state.exercise]
+  return { ...state, completedExercises, feedback: 'correct', hint: false }
 }
 
 export function nextExercise(lesson: Lesson, state: Practice): Practice {

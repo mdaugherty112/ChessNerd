@@ -3,7 +3,7 @@ import { courses, coursePosition } from './courses'
 import { pieceLessons } from './lessons/fundamentals'
 
 test('piece movement course metadata lists implemented lessons in its stable order', () => {
-  expect(courses.map(course => course.id)).toEqual(['piece-movement'])
+  expect(courses.map(course => course.id)).toEqual(['piece-movement', 'special-moves', 'game-outcomes', 'notation'])
   expect(courses[0].lessons.map(lesson => [lesson.id, lesson.title])).toEqual([
     ['pawn', 'Pawn'], ['knight', 'Knight'], ['bishop', 'Bishop'],
     ['rook', 'Rook'], ['queen', 'Queen'], ['king', 'King'],

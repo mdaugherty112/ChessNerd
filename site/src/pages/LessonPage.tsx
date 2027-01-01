@@ -4,9 +4,11 @@ import { Chessboard } from '../components/board/Chessboard'
 import { MoveHistory } from '../components/MoveHistory'
 import { PlaybackControls } from '../components/PlaybackControls'
 import { CompletionPanel } from '../components/CompletionPanel'
+import { CourseNavigation } from '../components/CourseNavigation'
+import { outcomeFacts } from '../chess/outcomes'
 import { CourseProgress } from '../components/CourseProgress'
 import { coursePosition } from '../courses'
-import { advance, attempt, begin, jump, learnView, nextExercise, previous, practiceView, resetBoard,
+import { advance, answerQuestion, attempt, begin, jump, learnView, nextExercise, previous, practiceView, resetBoard,
   retryExercise, type Lesson } from '../lessons/lesson'
 import type { Appearance } from '../appearance'
 import { useAnimationDuration } from '../useAnimationDuration'
@@ -42,16 +44,14 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
   }
   const restartPractice = () => {
     if (state.mode !== 'practice') return
-    const progressed = state.completedExercises.length > 0 || state.session.cursor > 0
-    if (progressed && !window.confirm('Restart this practice session? Its exercise progress will be cleared.')) return
+    if (!window.confirm('Restart this practice session? Its exercise progress will be cleared.')) return
     setResetCount(count => count + 1)
     setState(begin(lesson, 'practice'))
   }
   const move = (uci: string) => setState(current => attempt(lesson, current, uci))
   const diagram = learn?.frame?.diagram
-  const annotations = state.mode === 'practice' && state.hint ? practice?.annotations : learn?.frame?.annotations
+  const annotations = state.mode === 'practice' && (state.hint || practice?.question) ? practice?.annotations : learn?.frame?.annotations
   const course = coursePosition(lessonId)!
-  const previousLesson = course.course.lessons[course.index - 1]
   const nextLesson = course.course.lessons[course.index + 1]
   useEffect(() => {
     onProgress(course.course.id, lessonId, { started: true })
@@ -61,6 +61,7 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
     if (state.mode === 'practice' && practice?.complete) onProgress(course.course.id, lessonId, { practiceComplete: true })
   }, [course.course.id, lessonId, state, learn?.complete, practice?.complete, onProgress])
 
+  const drawFacts = lessonId === 'draws' ? outcomeFacts(state.session) : undefined
   const scope = state.mode + ':' + (state.mode === 'learn' ? state.section : state.exercise) + ':' + resetCount
   const copyKey = JSON.stringify([scope, cursor, learn?.frame?.title, learn?.frame?.text, last?.san,
     state.mode === 'practice' && [practice?.objective, practice?.success, state.feedback, state.hint]])
@@ -77,7 +78,7 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
 
   return <article className="lesson" style={{ '--lesson-duration': duration + 'ms' } as CSSProperties}>
     <div className="lesson-heading">
-      <span className="portrait"><Piece id={portrait} /></span>
+      <span className="portrait">{["pawn", "knight", "bishop", "rook", "queen", "king"].includes(portrait) ? <Piece id={portrait} /> : <Icon name="fundamentals" />}</span>
       <h1>{lesson.title}</h1>
       <span className={'turn ' + (diagram ? 'diagram' : position.turn)} role="status">
         {diagram ? 'Movement diagram' : position.status}
@@ -86,8 +87,8 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
     <div className="workspace">
       <div className="play-area" ref={playArea}>
         <Chessboard appearance={appearance} position={diagram ?? position} last={diagram ? undefined : last} flipped={flipped} instructional={annotations} motionScope={scope}
-          onMove={diagram || locked ? undefined : move}
-          onIllegalMove={state.mode === 'practice' && !locked ? () => setState(current =>
+          onMove={diagram || locked || practice?.question ? undefined : move}
+          onIllegalMove={state.mode === 'practice' && !locked && !practice?.question ? () => setState(current =>
             current.mode === 'practice' ? { ...current, feedback: 'illegal' } : current) : undefined} />
         <PlaybackControls cursor={cursor} count={moves.length} onSeek={onSeek}
           onReset={reset} onFlip={() => setFlipped(value => !value)} />
@@ -110,6 +111,12 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
               <span aria-hidden="true" style={{ transform: 'scaleX(' + view.progress / view.total + ')' }} />
             </div>}
             <div className="guide-copy" ref={guideCopy}>
+              {drawFacts && state.mode === 'learn' && <p className="section-title">
+                Recorded occurrences: {drawFacts.repetitions} · Halfmove clock: {drawFacts.halfmoves}
+                {drawFacts.insufficientMaterial ? ' · Dead position (insufficient material)' :
+                  drawFacts.fivefold || drawFacts.seventyFiveMove ? ' · Automatic draw threshold' :
+                  drawFacts.threefold || drawFacts.fiftyMove ? ' · Draw claim threshold' : ''}
+              </p>}
               {learn?.sectionTitle && <p className="section-title">{learn.sectionTitle}</p>}
               {deviation !== undefined && <>
                 <h2>Explore the position</h2>
@@ -128,6 +135,7 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
               {learn?.frame && !learn.complete && <>
                 <h2>{learn.frame.title}</h2>
                 <p>{learn.frame.text}</p>
+
               </>}
               {state.mode === 'practice' && practice && <>
                 {complete ? <CompletionPanel
@@ -136,17 +144,19 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
                     ? `You completed ${practice.progress} of ${practice.total} exercises in ${lesson.title}.`
                     : `You completed the final ${lesson.title} lesson and all ${practice.total} exercises in ${course.course.title}.`}>
                   {nextLesson && <a className="action" href={'#' + nextLesson.id}>Next Lesson: {nextLesson.title} <Icon name="arrow" /></a>}
-                  <button className="secondary" onClick={retry}>Retry Exercise</button>
-                  <button className="secondary" onClick={restartPractice}>Restart Practice</button>
                 </CompletionPanel> : <>
                   {state.feedback === 'correct' &&
-                    <p className="correct">Correct! You played {last.san}.</p>}
+                    <p className="correct">Correct! {last && "You played " + last.san + "."}</p>}
                   <h2>{practice.objective}</h2>
+                  {practice.question && !practice.solved && <div className="question-options">
+                    {practice.question.choices.map(choice => <button key={choice} className="secondary"
+                      onClick={() => setState(current => answerQuestion(lesson, current, choice))}>{choice}</button>)}
+                  </div>}
                   {practice.success && <p>{practice.success}</p>}
                   {state.feedback === 'illegal' &&
                     <p className="retry">That move is illegal. Select a piece and try a marked destination.</p>}
                   {state.feedback === 'unexpected' &&
-                    <p className="retry">That’s a legal move, but it misses the goal. Try again.</p>}
+                    <p className="retry">{practice.question ? 'That answer misses the goal. Try again.' : 'That’s a legal move, but it misses the goal. Try again.'}</p>}
                   {state.hint && <p className="hint">{practice.hint}</p>}
                 </>}
               </>}
@@ -173,29 +183,20 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
                 onClick={() => setState({ ...state, hint: !state.hint })}>
                 {state.hint ? 'Hide Hint' : 'Show Hint'}
               </button>}
-            {practice.solved && !complete &&
-              <button className="secondary" onClick={retry}>Retry Exercise</button>}
+            <button className="secondary" onClick={retry}>Retry Exercise</button>
+            <button className="secondary" onClick={restartPractice}>Restart Practice</button>
             <button className="secondary" onClick={() => setState(begin(lesson, 'learn'))}>Back to Learn</button>
           </>}
         </section>
         <MoveHistory moves={moves} cursor={cursor} onSeek={onSeek} />
       </div>
     </div>
-    <nav className="course-navigation" aria-label={course.course.title + ' course navigation'}>
-      <p><span>{course.course.title}</span><strong>{course.index + 1} of {course.course.lessons.length}</strong></p>
-      <div>
-        {previousLesson && <a href={'#' + previousLesson.id} className="secondary">
-          <span>Previous Lesson</span><strong>{previousLesson.title}</strong>
-        </a>}
-        {nextLesson && <a href={'#' + nextLesson.id} className="secondary">
-          <span>Next Lesson</span><strong>{nextLesson.title}</strong>
-        </a>}
-      </div>
-    </nav>
+    <CourseNavigation lessonId={lessonId} />
     <CourseProgress course={course.course} progress={progress} />
   </article>
 }
 
 function lessonSummary(title: string, summary: string) {
+  if (!["Pawn", "Knight", "Bishop", "Rook", "Queen", "King"].includes(title)) return summary
   return `You learned how a ${title.toLowerCase()} ${summary.charAt(0).toLowerCase() + summary.slice(1)}`
 }

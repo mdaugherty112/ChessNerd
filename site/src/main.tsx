@@ -3,8 +3,9 @@ import { createRoot } from 'react-dom/client'
 import { Icon, Landscape, Piece } from './Artwork'
 import { library, movement, pathFor, type Topic } from './library'
 import './style.css'
+import { EvaluationPage } from './pages/EvaluationPage'
 import { LessonPage } from './pages/LessonPage'
-import { pieceLessons } from './lessons/fundamentals'
+import { lessons } from './lessons/expansion'
 import { readPreferences, savePreferences, type Preferences } from './appearance'
 import { AppearanceSettings } from './components/AppearanceSettings'
 import { coursePosition } from './courses'
@@ -18,7 +19,7 @@ function Branch({ topic, path, progress, onNavigate, root }: NavProps & { topic:
   const ancestor = !current && path.includes(topic)
   const [expanded, setExpanded] = useState(ancestor)
   const course = coursePosition(topic.id)
-  const status = course && lessonStatus(lessonRecord(progress, course.course.id, topic.id))
+  const status = course && lessonStatus(lessonRecord(progress, course.course.id, topic.id), course.lesson.learnOnly)
   useEffect(() => { if (ancestor) setExpanded(true) }, [ancestor])
 
   return <li>
@@ -93,7 +94,7 @@ function App() {
   const main = useRef<HTMLElement>(null)
   const path = pathFor(hash)
   const topic = path[path.length - 1]
-  const lesson = pieceLessons[topic.id]
+  const lesson = lessons[topic.id]
 
   useEffect(() => {
     const navigate = () => {
@@ -153,7 +154,7 @@ function App() {
           {path.map(item => item === topic ? <span key={item.id}>{item.title}</span>
             : <a key={item.id} href={'#' + item.id}>{item.title}<Icon name="chevron" /></a>)}
         </div>
-        {topic.children ? <Overview topic={topic} /> : lesson
+        {topic.id === 'move-symbols' ? <EvaluationPage key={topic.id + ':' + progressGeneration} appearance={preferences.appearance} progress={learningProgress} onProgress={updateLearning} /> : topic.children ? <Overview topic={topic} /> : lesson
           ? <LessonPage key={topic.id + ':' + progressGeneration} lesson={lesson} lessonId={topic.id} portrait={topic.id}
             appearance={preferences.appearance} progress={learningProgress} onProgress={updateLearning} /> : <Preview topic={topic} />}
         <footer><a href="https://github.com/mdaugherty112/ChessNerd">GitHub</a>

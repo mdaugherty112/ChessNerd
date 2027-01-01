@@ -16,3 +16,5 @@ The piece silhouettes, landscape, navigation icons and short descriptions are or
 React, React DOM and Scheduler share the same [copyright and permission notice](../site/public/notices.txt), shipped with the site. The same file includes the complete BSD notice for the unmodified chess.js package by Jeff Hlywa. The [npm lockfile](../package-lock.json) records exact sources, versions, integrity hashes and licenses for the dependency tree. Review these and the installed license files on upgrades.
 
 Development tools include Vite, Vitest and the Node and React type definitions (MIT), plus TypeScript and Playwright Test (Apache-2.0). These tools and the Chromium test browser are excluded from the deployed files.
+
+The ten Move Evaluation Symbols in `site/src/components/EvaluationIcon.tsx` are original ChessNerd SVG components under the repository MIT license. Their shapes, circular backgrounds and palette are authored for ChessNerd. The introductory move evaluation classifications and demonstration positions are original instructional examples, with no third-party icon assets or engine dependency.
