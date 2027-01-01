@@ -4,7 +4,7 @@ import { Icon, Landscape, Piece } from './Artwork'
 import { library, movement, pathFor, type Topic } from './library'
 import './style.css'
 import { LessonPage } from './pages/LessonPage'
-import { pieceLessons } from './lessons/fundamentals'
+import { lessons } from './lessons/expansion'
 import { readPreferences, savePreferences, type Preferences } from './appearance'
 import { AppearanceSettings } from './components/AppearanceSettings'
 import { coursePosition } from './courses'
@@ -93,7 +93,7 @@ function App() {
   const main = useRef<HTMLElement>(null)
   const path = pathFor(hash)
   const topic = path[path.length - 1]
-  const lesson = pieceLessons[topic.id]
+  const lesson = lessons[topic.id]
 
   useEffect(() => {
     const navigate = () => {

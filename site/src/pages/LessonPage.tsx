@@ -6,7 +6,7 @@ import { PlaybackControls } from '../components/PlaybackControls'
 import { CompletionPanel } from '../components/CompletionPanel'
 import { CourseProgress } from '../components/CourseProgress'
 import { coursePosition } from '../courses'
-import { advance, attempt, begin, jump, learnView, nextExercise, previous, practiceView, resetBoard,
+import { advance, answerQuestion, attempt, begin, jump, learnView, nextExercise, previous, practiceView, resetBoard,
   retryExercise, type Lesson } from '../lessons/lesson'
 import type { Appearance } from '../appearance'
 import { useAnimationDuration } from '../useAnimationDuration'
@@ -76,7 +76,7 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
 
   return <article className="lesson" style={{ '--lesson-duration': duration + 'ms' } as CSSProperties}>
     <div className="lesson-heading">
-      <span className="portrait"><Piece id={portrait} /></span>
+      <span className="portrait">{["pawn", "knight", "bishop", "rook", "queen", "king"].includes(portrait) ? <Piece id={portrait} /> : <Icon name="fundamentals" />}</span>
       <h1>{lesson.title}</h1>
       <span className={'turn ' + (diagram ? 'diagram' : position.turn)} role="status">
         {diagram ? 'Movement diagram' : position.status}
@@ -85,8 +85,8 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
     <div className="workspace">
       <div className="play-area" ref={playArea}>
         <Chessboard appearance={appearance} position={diagram ?? position} last={diagram ? undefined : last} flipped={flipped} instructional={annotations} motionScope={scope}
-          onMove={diagram || locked ? undefined : move}
-          onIllegalMove={state.mode === 'practice' && !locked ? () => setState(current =>
+          onMove={diagram || locked || practice?.question ? undefined : move}
+          onIllegalMove={state.mode === 'practice' && !locked && !practice?.question ? () => setState(current =>
             current.mode === 'practice' ? { ...current, feedback: 'illegal' } : current) : undefined} />
         <PlaybackControls cursor={cursor} count={moves.length} onSeek={onSeek}
           onReset={reset} onFlip={() => setFlipped(value => !value)} />
@@ -137,13 +137,17 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
                   {nextLesson && <a className="action" href={'#' + nextLesson.id}>Next Lesson: {nextLesson.title} <Icon name="arrow" /></a>}
                 </CompletionPanel> : <>
                   {state.feedback === 'correct' &&
-                    <p className="correct">Correct! You played {last.san}.</p>}
+                    <p className="correct">Correct! {last && "You played " + last.san + "."}</p>}
                   <h2>{practice.objective}</h2>
+                  {practice.question && !practice.solved && <div className="question-options">
+                    {practice.question.choices.map(choice => <button key={choice} className="secondary"
+                      onClick={() => setState(current => answerQuestion(lesson, current, choice))}>{choice}</button>)}
+                  </div>}
                   {practice.success && <p>{practice.success}</p>}
                   {state.feedback === 'illegal' &&
                     <p className="retry">That move is illegal. Select a piece and try a marked destination.</p>}
                   {state.feedback === 'unexpected' &&
-                    <p className="retry">That’s a legal move, but it misses the goal. Try again.</p>}
+                    <p className="retry">{practice.question ? 'That answer misses the goal. Try again.' : 'That’s a legal move, but it misses the goal. Try again.'}</p>}
                   {state.hint && <p className="hint">{practice.hint}</p>}
                 </>}
               </>}
@@ -194,5 +198,6 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
 }
 
 function lessonSummary(title: string, summary: string) {
+  if (!["Pawn", "Knight", "Bishop", "Rook", "Queen", "King"].includes(title)) return summary
   return `You learned how a ${title.toLowerCase()} ${summary.charAt(0).toLowerCase() + summary.slice(1)}`
 }

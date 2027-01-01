@@ -16,6 +16,12 @@ export const pieces = [
 
 export const movement = { id: 'piece-movement', title: 'Piece Movement', children: pieces }
 
+export const specialMoves = { id: 'special-moves', title: 'Special Moves', children: [
+  { id: 'castling', title: 'Castling', summary: 'Learn both sides of castling and when it is legal.' },
+  { id: 'en-passant', title: 'En Passant', summary: 'Capture a passing pawn and understand the immediate opportunity.' },
+  { id: 'promotion', title: 'Promotion', summary: 'Choose a new piece when a pawn reaches the last rank.' },
+] }
+
 export const library: Topic[] = [
   {
     id: 'fundamentals', title: 'Chess Fundamentals',
@@ -23,7 +29,7 @@ export const library: Topic[] = [
       { id: 'coordinates', title: 'Board & Coordinates' },
       movement,
       { id: 'captures', title: 'Capturing Pieces' },
-      { id: 'special-moves', title: 'Special Moves' },
+      specialMoves,
       { id: 'check', title: 'Check & Checkmate' },
       {
         id: 'notation', title: 'Notation & Symbols',
