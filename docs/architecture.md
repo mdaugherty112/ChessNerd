@@ -7,7 +7,7 @@ ChessNerd is a static React and TypeScript application. [Decision 001](decisions
 - `site/src/library.ts` defines the topic tree. Each stable ID doubles as a URL fragment. One lookup supplies the navigation path, heading, breadcrumb and current topic. The empty route and unknown links open Piece Movement.
 - The header, collapsible tree and modal drawer surround a single content region. Branches have overview pages. Implemented movement, special-move, outcome and SAN routes open the shared lesson page. Move Evaluation Symbols uses the same board and course components with a dedicated demonstration controller. Remaining leaves show previews.
 - Appearance follows the system or a light/dark override. The global appearance settings and named presets are stored in a versioned localStorage record. Lesson state stays in memory. If storage is blocked, changes apply for the current session.
-- Vite builds `site/` to `dist/`. CI tests the build under the Pages subpath. Only a successful main build supplies the Pages deployment artifact. A manual CI run on main can redeploy.
+- Vite builds `site/` to `dist/`. CI tests the build under the Pages subpath. Only a successful push to main or a manual CI dispatch on main supplies the Pages deployment artifact and enters the protected deployment job. Pull-request events, including edits to merged pull requests, run validation without creating a Pages deployment.
 
 ## Appearance
 
