@@ -123,6 +123,7 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
                 <button className="action" onClick={() => setState(begin(lesson, 'practice'))}>Start Practice</button>
                 {nextLesson && <a className="secondary" href={'#' + nextLesson.id}>Next Lesson: {nextLesson.title}</a>}
                 <button className="secondary" onClick={reset}>Replay Lesson</button>
+                {state.mode === 'learn' && learn.canGoBack && <button className="secondary" onClick={() => setState(previous(lesson, state))}>Previous Step</button>}
               </CompletionPanel>}
               {learn?.frame && !learn.complete && <>
                 <h2>{learn.frame.title}</h2>
@@ -136,7 +137,7 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
                     : `You completed the final ${lesson.title} lesson and all ${practice.total} exercises in ${course.course.title}.`}>
                   {nextLesson && <a className="action" href={'#' + nextLesson.id}>Next Lesson: {nextLesson.title} <Icon name="arrow" /></a>}
                   <button className="secondary" onClick={retry}>Retry Exercise</button>
-                  <button className="secondary" onClick={restartPractice}>Replay Practice</button>
+                  <button className="secondary" onClick={restartPractice}>Restart Practice</button>
                 </CompletionPanel> : <>
                   {state.feedback === 'correct' &&
                     <p className="correct">Correct! You played {last.san}.</p>}
@@ -172,7 +173,7 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
                 onClick={() => setState({ ...state, hint: !state.hint })}>
                 {state.hint ? 'Hide Hint' : 'Show Hint'}
               </button>}
-            {(practice.solved || complete) &&
+            {practice.solved && !complete &&
               <button className="secondary" onClick={retry}>Retry Exercise</button>}
             <button className="secondary" onClick={() => setState(begin(lesson, 'learn'))}>Back to Learn</button>
           </>}
