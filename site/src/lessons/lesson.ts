@@ -48,6 +48,7 @@ type Practice = {
   mode: 'practice'
   session: Session
   exercise: number
+  completedExercises: number[]
   hint: boolean
   feedback?: 'illegal' | 'unexpected' | 'correct'
 }
@@ -62,7 +63,7 @@ export function begin(lesson: Lesson, mode: LessonState['mode']): LessonState {
     return { mode, session: start(sections(lesson)[0].startingFen), section: 0, explanation: 0 }
   }
   const fen = 'exercises' in lesson ? lesson.exercises[0].startingFen : lesson.startingFen
-  return { mode, session: start(fen), exercise: 0, hint: false }
+  return { mode, session: start(fen), exercise: 0, completedExercises: [], hint: false }
 }
 
 export function learnView(lesson: Lesson, state: Learn) {
@@ -94,23 +95,24 @@ export function learnView(lesson: Lesson, state: Learn) {
 }
 
 export function practiceView(lesson: Lesson, state: Practice) {
+  const total = 'exercises' in lesson ? lesson.exercises.length : lesson.steps.length
+  const progress = state.completedExercises.length
   if ('exercises' in lesson) {
     const exercise = lesson.exercises[state.exercise]
     const solved = state.session.cursor > 0
-    const progress = state.exercise + Number(solved)
     return {
       objective: exercise.objective, hint: exercise.hint, annotations: exercise.annotations,
       acceptedMoves: exercise.acceptedMoves, success: solved ? exercise.success : undefined,
-      solved, complete: progress === lesson.exercises.length,
-      progress, total: lesson.exercises.length, label: 'Exercises completed', unit: 'exercises',
+      solved, complete: solved && progress === total,
+      progress, total, label: 'Exercises completed', unit: 'exercises',
     }
   }
   const step = lesson.steps[state.session.cursor]
   return {
     objective: step?.objective, hint: step?.hint, annotations: step?.explanations.at(-1)?.annotations,
     acceptedMoves: step ? [step.uci] : [], success: undefined,
-    solved: false, complete: !step,
-    progress: state.session.cursor, total: lesson.steps.length, label: 'Moves completed', unit: 'moves',
+    solved: false, complete: !step && progress === total,
+    progress, total, label: 'Moves completed', unit: 'moves',
   }
 }
 
@@ -129,14 +131,36 @@ export function attempt(lesson: Lesson, state: LessonState, uci: string): Lesson
   if (view.solved || view.complete) return state
   if (!session.position.legal.some(move => move.uci === uci)) return { ...state, feedback: 'illegal' }
   if (!view.acceptedMoves.includes(uci)) return { ...state, feedback: 'unexpected' }
-  return { ...state, session: play(session, uci), feedback: 'correct', hint: false }
+  const index = 'exercises' in lesson ? state.exercise : state.session.cursor
+  const completedExercises = state.completedExercises.includes(index)
+    ? state.completedExercises : [...state.completedExercises, index]
+  return { ...state, session: play(session, uci), completedExercises, feedback: 'correct', hint: false }
 }
 
 export function nextExercise(lesson: Lesson, state: Practice): Practice {
   const view = practiceView(lesson, state)
   if (!('exercises' in lesson) || !view.solved || view.complete) return state
   const exercise = state.exercise + 1
-  return { mode: 'practice', exercise, session: start(lesson.exercises[exercise].startingFen), hint: false }
+  return { ...state, exercise, session: start(lesson.exercises[exercise].startingFen), hint: false, feedback: undefined }
+}
+
+export function resetBoard(lesson: Lesson, state: LessonState): LessonState {
+  if (state.mode === 'learn') return begin(lesson, 'learn')
+  if ('exercises' in lesson) {
+    return { ...state, session: start(lesson.exercises[state.exercise].startingFen), feedback: undefined }
+  }
+  const index = Math.min(state.session.cursor, lesson.steps.length - 1)
+  const session = lesson.steps.slice(0, index).reduce((current, step) => play(current, step.uci), start(lesson.startingFen))
+  return { ...state, session, feedback: undefined }
+}
+
+export function retryExercise(lesson: Lesson, state: Practice): Practice {
+  if ('exercises' in lesson) {
+    return { ...state, session: start(lesson.exercises[state.exercise].startingFen), hint: false, feedback: undefined }
+  }
+  const index = Math.min(state.session.cursor, lesson.steps.length - 1)
+  const session = lesson.steps.slice(0, index).reduce((current, step) => play(current, step.uci), start(lesson.startingFen))
+  return { ...state, session, exercise: index, hint: false, feedback: undefined }
 }
 
 export function jump(state: Learn, ply: number): Learn {

@@ -251,7 +251,7 @@ test('invalid stored settings cannot break a lesson or select unavailable art', 
   await expect(dialog.getByRole('tab', { name: 'Pieces' })).toBeFocused()
   await expect(dialog.getByRole('tab', { name: 'Pieces' })).toHaveAttribute('aria-selected', 'true')
   await page.keyboard.press('End')
-  await expect(dialog.getByRole('tab', { name: 'Presets' })).toBeFocused()
+  await expect(dialog.getByRole('tab', { name: 'Learning' })).toBeFocused()
   await page.keyboard.press('Home')
   await expect(boards).toBeFocused()
 })

@@ -67,7 +67,7 @@ for (const piece of newPieces) {
       }
     }
 
-    await expect(guide).toContainText('Example complete')
+    await expect(guide).toContainText(piece.id === 'king' ? 'Course complete' : 'Lesson complete')
     await action('Replay Lesson').click()
     await expect(progress).toHaveAttribute('value', '0')
     // Complete Learn again using guide controls and enter Practice from the conclusion.
@@ -114,7 +114,8 @@ for (const piece of newPieces) {
       await expect(arrow).toHaveCount(0)
       // Exercise alternate answers rather than replaying the first listed move.
       await clickMove(page, exercise.acceptedMoves.at(-1)!)
-      await expect(guide).toContainText(exercise.success)
+      if (index < lesson.exercises.length - 1) await expect(guide).toContainText(exercise.success)
+      else await expect(guide).toContainText(piece.id === 'king' ? 'Course complete' : 'Practice complete')
       await expect(progress).toHaveAttribute('value', String(index + 1))
       await expect(yellow).toHaveCount(2)
       await expect(arrow).toHaveCount(0)
@@ -122,7 +123,8 @@ for (const piece of newPieces) {
       await expect(page.locator('.square.movable')).toHaveCount(0)
       if (index < lesson.exercises.length - 1) await action('Next Exercise').click()
     }
-    await expect(guide).toContainText('Practice complete')
+    await expect(guide).toContainText(piece.id === 'king' ? 'Course complete' : 'Practice complete')
+    page.once('dialog', dialog => dialog.accept())
     await action('Restart Practice').click()
     await expect(progress).toHaveAttribute('value', '0')
     await expect(yellow).toHaveCount(0)

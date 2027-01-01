@@ -1,4 +1,4 @@
-import { StrictMode, useEffect, useRef, useState } from 'react'
+import { StrictMode, useCallback, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Icon, Landscape, Piece } from './Artwork'
 import { library, movement, pathFor, type Topic } from './library'
@@ -7,13 +7,18 @@ import { LessonPage } from './pages/LessonPage'
 import { pieceLessons } from './lessons/fundamentals'
 import { readPreferences, savePreferences, type Preferences } from './appearance'
 import { AppearanceSettings } from './components/AppearanceSettings'
+import { coursePosition } from './courses'
+import { emptyLearningProgress, lessonRecord, lessonStatus, readLearningProgress,
+  saveLearningProgress, updateLessonProgress, type LearningProgress, type ProgressUpdate } from './learningProgress'
 
-type NavProps = { path: Topic[], onNavigate?: () => void }
+type NavProps = { path: Topic[], progress: LearningProgress, onNavigate?: () => void }
 
-function Branch({ topic, path, onNavigate, root }: NavProps & { topic: Topic, root?: boolean }) {
+function Branch({ topic, path, progress, onNavigate, root }: NavProps & { topic: Topic, root?: boolean }) {
   const current = path.at(-1) === topic
   const ancestor = !current && path.includes(topic)
   const [expanded, setExpanded] = useState(ancestor)
+  const course = coursePosition(topic.id)
+  const status = course && lessonStatus(lessonRecord(progress, course.course.id, topic.id))
   useEffect(() => { if (ancestor) setExpanded(true) }, [ancestor])
 
   return <li>
@@ -21,6 +26,9 @@ function Branch({ topic, path, onNavigate, root }: NavProps & { topic: Topic, ro
       <a href={'#' + topic.id} onClick={onNavigate} aria-current={current ? 'page' : undefined}>
         {root && <Icon name={topic.id} />}{topic.title}
       </a>
+      {status && <span className={'nav-progress ' + status.id} role="img" aria-label={status.label} title={status.label}>
+        {status.symbol}
+      </span>}
       {topic.children && <button aria-label={'Toggle ' + topic.title}
         aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
         <Icon name="chevron" />
@@ -28,7 +36,7 @@ function Branch({ topic, path, onNavigate, root }: NavProps & { topic: Topic, ro
     </div>
     {expanded && topic.children && <ul>
       {topic.children.map(child =>
-        <Branch key={child.id} topic={child} path={path} onNavigate={onNavigate} />)}
+        <Branch key={child.id} topic={child} path={path} progress={progress} onNavigate={onNavigate} />)}
     </ul>}
   </li>
 }
@@ -76,8 +84,10 @@ function Preview({ topic }: { topic: Topic }) {
 function App() {
   const [hash, setHash] = useState(location.hash)
   const [preferences, setPreferences] = useState(() => readPreferences())
+  const [learningProgress, setLearningProgress] = useState(() => readLearningProgress())
+  const [progressGeneration, setProgressGeneration] = useState(0)
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [storageNotice, setStorageNotice] = useState(false)
+  const [storageNotice, setStorageNotice] = useState('')
   const [collapsed, setCollapsed] = useState(false)
   const drawer = useRef<HTMLDialogElement>(null)
   const main = useRef<HTMLElement>(null)
@@ -101,9 +111,23 @@ function App() {
 
   function applyPreferences(next: Preferences) {
     setPreferences(next)
-    setStorageNotice(!savePreferences(next))
+    setStorageNotice(savePreferences(next) ? '' : 'Appearance applied for this session. Browser storage is unavailable.')
     setSettingsOpen(false)
   }
+
+  const updateLearning = useCallback((courseId: string, lessonId: string, update: ProgressUpdate) => {
+    const next = updateLessonProgress(learningProgress, courseId, lessonId, update)
+    if (next === learningProgress) return
+    setLearningProgress(next)
+    if (!saveLearningProgress(next)) setStorageNotice('Learning progress applied for this session. Browser storage is unavailable.')
+  }, [learningProgress])
+
+  const resetLearning = useCallback(() => {
+    const next = emptyLearningProgress()
+    setLearningProgress(next)
+    setProgressGeneration(generation => generation + 1)
+    if (!saveLearningProgress(next)) setStorageNotice('Learning progress reset for this session. Browser storage is unavailable.')
+  }, [])
 
   return <>
     <a className="skip" href="#content" onClick={e => {
@@ -121,26 +145,27 @@ function App() {
         <Icon name="settings" />Settings
       </button>
     </header>
-    {storageNotice && <p className="storage-notice" role="status">Appearance applied for this session. Browser storage is unavailable.</p>}
+    {storageNotice && <p className="storage-notice" role="status">{storageNotice}</p>}
     <div className="layout">
-      {!collapsed && <aside className="desktop"><Navigation path={path} /></aside>}
+      {!collapsed && <aside className="desktop"><Navigation path={path} progress={learningProgress} /></aside>}
       <main id="content" tabIndex={-1} ref={main}>
         <div className="crumbs">
           {path.map(item => item === topic ? <span key={item.id}>{item.title}</span>
             : <a key={item.id} href={'#' + item.id}>{item.title}<Icon name="chevron" /></a>)}
         </div>
         {topic.children ? <Overview topic={topic} /> : lesson
-          ? <LessonPage key={topic.id} lesson={lesson} portrait={topic.id} appearance={preferences.appearance} /> : <Preview topic={topic} />}
+          ? <LessonPage key={topic.id + ':' + progressGeneration} lesson={lesson} lessonId={topic.id} portrait={topic.id}
+            appearance={preferences.appearance} progress={learningProgress} onProgress={updateLearning} /> : <Preview topic={topic} />}
         <footer><a href="https://github.com/mdaugherty112/ChessNerd">GitHub</a>
           <a href="./notices.txt">Third-party notices</a></footer>
       </main>
     </div>
     <dialog ref={drawer} className="drawer" aria-label="Navigation">
       <button aria-label="Close navigation" onClick={() => drawer.current?.close()}><Icon name="close" /></button>
-      <Navigation path={path} onNavigate={() => drawer.current?.close()} />
+      <Navigation path={path} progress={learningProgress} onNavigate={() => drawer.current?.close()} />
     </dialog>
     {settingsOpen && <AppearanceSettings preferences={preferences} onSave={applyPreferences}
-      onClose={() => setSettingsOpen(false)} />}
+      onClose={() => setSettingsOpen(false)} onResetLearningProgress={resetLearning} />}
   </>
 }
 

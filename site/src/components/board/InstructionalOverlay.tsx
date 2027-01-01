@@ -94,7 +94,7 @@ export function InstructionalOverlay({ arrows, flipped, pieces, knightArrows = '
   }
 
   const decorative = phase === 'exit'
-  return <svg className={'board-layer ' + (decorative ? 'departing-arrows' : phase === 'enter' ? 'arrows teaching-enter' : 'arrows')}
+  return <svg className={'board-layer instructional-arrows ' + (decorative ? 'departing-arrows' : phase === 'enter' ? 'arrows teaching-enter' : 'arrows')}
     viewBox="0 0 800 800" role={decorative ? undefined : 'img'} aria-hidden={decorative || undefined} style={style}
     aria-label={decorative ? undefined : arrows.map(a => a.color + ' arrow from ' + a.from + ' to ' + a.to).join(', ')}>
     {Array.from(groups, ([key, group]) => <AngularArrows key={key} group={group} decorative={decorative} />)}
