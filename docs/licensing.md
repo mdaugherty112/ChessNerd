@@ -20,3 +20,5 @@ Development tools include Vite, Vitest and the Node and React type definitions (
 The eleven Move Evaluation Symbols in `site/src/components/EvaluationIcon.tsx` are original ChessNerd SVG components under the repository MIT license. Their shapes, circular backgrounds and palette are authored for ChessNerd. The introductory move evaluation classifications and demonstration positions are original instructional examples, with no third-party icon assets or engine dependency.
 
 The Tricky icon uses an original winding-arrow path in the same SVG component and is covered by the repository MIT license.
+
+The interactive learning expansion uses original ChessNerd glossary explanations, demonstration positions, tactical lessons, generated movement exercises, annotation controls and CSS-based performance heatmaps under the repository MIT license. The existing licensed chess.js engine and existing original piece collection are reused. No additional third-party dependencies or assets were introduced.
