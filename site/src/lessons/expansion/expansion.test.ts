@@ -111,3 +111,25 @@ test('curated forced mate has exactly one reply and actually ends in mate', () =
   expect(first.position.legal.map(move => move.uci)).toEqual(['f8g8'])
   expect(outcomeFacts(line(example.fen, example.line)).checkmate).toBe(true)
 })
+
+test('Tricky examples illustrate conditional traps with a playable safer reply', () => {
+  const tricky = classifications.find(classification => classification.id === 'tricky')!
+  expect(classifications).toHaveLength(11)
+  expect(tricky.examples).toHaveLength(3)
+  expect(tricky.definition).toContain('!?')
+  const [pawn, queen, rook] = tricky.examples
+  for (const example of tricky.examples) {
+    expect(example.alternative?.saferReply).toBe(true)
+    expect(example.alternative?.line[0]).toBe(example.line[0])
+    expect(example.alternative?.line[1]).not.toBe(example.line[1])
+    expect(line(example.fen, example.alternative!.line).position.legal.length).toBeGreaterThan(0)
+  }
+  const fork = line(pawn.fen, pawn.line)
+  expect(fork.moves.at(-1)?.san).toBe('Nxd5+')
+  expect(fork.position.pieces.get('d5')).toMatchObject({ type: 'n', color: 'w' })
+  expect([...fork.position.pieces.values()].some(piece => piece.type === 'q')).toBe(false)
+  expect(line(queen.fen, queen.line).position.status).toBe('Checkmate')
+  const forced = line(rook.fen, rook.line.slice(0, 3))
+  expect(forced.position.legal.map(move => move.uci)).toEqual(['b7b8'])
+  expect(line(rook.fen, rook.line).position.status).toBe('Checkmate')
+})

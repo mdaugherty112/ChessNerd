@@ -2,7 +2,7 @@ import { startingPosition } from '../../chess/rules'
 
 export type EvaluationExample = {
   title: string, fen: string, line: string[], explanation: string, consequence: string,
-  alternative?: { line: string[], text: string }
+  alternative?: { line: string[], text: string, saferReply?: boolean }
 }
 export type Classification = {
   id: string, title: string, symbol: string, color: string, ink?: string, definition: string, examples: EvaluationExample[]
@@ -38,6 +38,35 @@ export const classifications: Classification[] = [
   { id: 'book', title: 'Book', symbol: 'book', color: '#865b37', definition: 'A move established in opening theory; the examples illustrate familiar opening starts.', examples: [
     { title: 'Open game', fen: startingPosition, line: ['e2e4','e7e5','g1f3'], explanation: '1.e4 e5 2.Nf3 is a familiar opening sequence that contests the center.', consequence: 'White develops a knight and attacks e5.' },
     { title: 'Queen’s pawn opening', fen: startingPosition, line: ['d2d4','d7d5','c2c4'], explanation: 'The Queen’s Gambit begins with these familiar moves.', consequence: 'White challenges the d5 pawn with c4.' },
+  ] },
+  { id: 'tricky', title: 'Tricky', symbol: 'tricky', color: '#76516f', definition: 'A move that creates a deceptive threat, trap or difficult decision. It may be strong, dubious or risky; the label describes practical difficulty. The traditional !? annotation expresses an interesting-move judgment and is a separate convention.', examples: [
+    {
+      title: 'The poisoned pawn',
+      fen: '4k3/3q4/8/8/3PN3/8/7K/8 w - - 0 1',
+      line: ['d4d5', 'd7d5', 'e4f6', 'e8e7', 'f6d5'],
+      explanation: 'White advances d5, apparently offering a free pawn to a much stronger piece. Check the knight on e4 before grabbing the pawn: f6 is a fork square. The offer is tricky because the capture looks attractive even though it exposes the queen to a forcing check.',
+      consequence: 'After Qxd5?, Nf6+ forks the king and queen. In this reply line Black plays Ke7 and White wins the queen with Nxd5+. The trap depends on Black accepting the pawn.',
+      alternative: { saferReply: true, line: ['d4d5', 'd7e7', 'e4f6', 'e7f6'],
+        text: 'Black can decline the pawn with Qe7, staying away from the fork. If White tries Nf6+ anyway, Qxf6 captures the knight. The threat creates a decision for Black, but it does not force Black to lose the queen.' },
+    },
+    {
+      title: 'The apparent queen sacrifice',
+      fen: 'r2qkbnr/ppp2ppp/2np4/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 2 5',
+      line: ['f3e5', 'g4d1', 'c4f7', 'e8e7', 'c3d5'],
+      explanation: 'In this Legal’s Mate pattern, Nxe5 uncovers the queen on d1. Black may be tempted to win the queen, but must calculate White’s forcing checks before taking. The move sets a trap instead of guaranteeing a win.',
+      consequence: 'If Black grabs the queen with Bxd1?, Bxf7+ drives the king to e7 and Nd5# ends the game. This is a conditional trap; Black has other replies to Nxe5.',
+      alternative: { saferReply: true, line: ['f3e5', 'c6e5', 'd1g4', 'e5g4'],
+        text: 'Black can capture the knight with Nxe5 instead of taking the queen. If White then tries Qxg4, Nxg4 wins the queen. The original mating trap is avoidable, and careless play by White can be costly.' },
+    },
+    {
+      title: 'Divert the back-rank defender',
+      fen: '1r4k1/5ppp/3N4/8/8/8/8/R6K w - - 0 1',
+      line: ['d6b7', 'b8b7', 'a1a8', 'b7b8', 'a8b8'],
+      explanation: 'White offers the knight on b7. The black rook is guarding the back rank, where Black’s own pawns leave the king no escape. Taking the knight would pull that defender away. The tempting offer relies on a specific oversight.',
+      consequence: 'After Rxb7?, Ra8+ forces the rook back to b8. Rxb8# finishes the back-rank mate. Black had alternatives to capturing the knight.',
+      alternative: { saferReply: true, line: ['d6b7', 'h7h6', 'a1a8', 'b8a8'],
+        text: 'Black can decline the knight and play h6 to make an escape square while keeping the rook on the back rank. If White insists on Ra8, Rxa8 wins the rook. The deceptive move does not establish an objectively winning position.' },
+    },
   ] },
   { id: 'inaccuracy', title: 'Inaccuracy', symbol: '?!', color: '#f1c44a', ink: '#28200b', definition: 'A small loss of efficiency or precision compared with a more purposeful choice.', examples: [
     { title: 'Early flank pawn move', fen: startingPosition, line: ['h2h3','e7e5'], explanation: 'h3 is playable but spends a tempo away from the center.', consequence: 'Black occupies the center while White has yet to develop.', alternative: { line: ['e2e4'], text: 'e4 immediately contests the center.' } },
