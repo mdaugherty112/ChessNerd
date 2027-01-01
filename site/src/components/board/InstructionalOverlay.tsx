@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 import type { Piece, Square } from '../../chess/rules'
 import type { AnnotationAppearance } from '../../appearance'
 
-export type SquareMark = 'green' | 'red' | 'occupied'
+export type SquareMark = 'green' | 'red' | 'yellow' | 'occupied'
 export type ArrowColor = 'green' | 'red' | 'blue' | 'yellow'
 export type InstructionalArrow = { from: Square, to: Square, color: ArrowColor, shape?: 'knight', offset?: number }
 export type Annotations = {

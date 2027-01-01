@@ -4,7 +4,7 @@ import { Chessboard } from '../components/board/Chessboard'
 import { kingSafetyAnnotations } from '../chess/kingSafety'
 import type { Square } from '../chess/rules'
 import { squareAt } from '../chess/coordinates'
-import { activities, generateQuestion, relationships, type Activity, type VisionQuestion } from './activities'
+import { activities, memoryTopic, generateQuestion, relationships, type Activity, type VisionQuestion } from './activities'
 import { attacksFrom, diagram, isShortestKnightRoute, knightDestinations, knightDistances, singlePiece, squareColor, sliderDestinations } from './geometry'
 import { KnightPathfinder, RoutePlayback } from './KnightPathfinder'
 import { emptyVision, finishVision, readVision, saveVision, updateVision, type Stats, type VisionProgress } from './progress'
@@ -166,8 +166,7 @@ export function VisionPage({ activity, appearance }: { activity: Activity, appea
         <div className="training-controls"><button onClick={() => { setFinished(false); setQuestions([]) }}>New session</button><button onClick={begin}>Try again</button></div>
       </section>}
     </>}
-    <nav className="training-controls" aria-label="Board Vision activities">{activities.map(item =>
-      <a key={item.id} href={'#' + item.id} aria-current={item.id === activity.id ? 'page' : undefined}>{item.title}</a>)}</nav>
+    <BoardVisionNavigation current={activity.id} />
   </article>
 }
 
@@ -255,4 +254,9 @@ function VisionStatistics({ stats, title }: { stats?: Stats, title: string }) {
       </div>
     </>}
   </section>
+}
+
+export function BoardVisionNavigation({ current }: { current: string }) {
+  return <nav className="training-controls" aria-label="Board Vision activities">{[...activities, memoryTopic].map(item =>
+    <a key={item.id} href={'#' + item.id} aria-current={item.id === current ? 'page' : undefined}>{item.title}</a>)}</nav>
 }

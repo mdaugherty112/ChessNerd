@@ -23,7 +23,7 @@ Milestones use isolated worktrees and pull requests; related milestones may shar
 
 ## Phase 2 — Board Vision & Visualization
 
-- **Phase 2.0 (implemented, awaiting acceptance)** — Coordinates, square colors, knight visualization and breadth-first pathfinding, sliding-piece geometry, attack recognition, mental move visualization and local activity statistics.
+- **Phase 2.0 (implemented, awaiting acceptance)** — Coordinates, square colors, knight visualization and breadth-first pathfinding, sliding-piece geometry, attack recognition, mental move visualization, position memory and reconstruction with freely placed pieces, and local activity statistics.
 
 ## Phase 4 — Tactics & Patterns
 
