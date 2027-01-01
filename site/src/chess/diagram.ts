@@ -4,4 +4,5 @@ import type { Piece, Square } from './rules'
 export type InstructionalDiagram = {
   kind: 'diagram'
   pieces: ReadonlyMap<Square, Piece>
+  movement?: { from: Square, to: Square }
 }
