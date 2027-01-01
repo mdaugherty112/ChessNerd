@@ -10,7 +10,7 @@ import { CompletionPanel } from '../components/CompletionPanel'
 import { play, seek, start } from '../chess/session'
 import { squareCoordinates } from '../chess/coordinates'
 import type { Appearance } from '../appearance'
-import type { LearningProgress, ProgressUpdate } from '../learningProgress'
+import { lessonRecord, type LearningProgress, type ProgressUpdate } from '../learningProgress'
 import { coursePosition } from '../courses'
 import './lesson.css'
 
@@ -33,6 +33,7 @@ export function EvaluationPage({ appearance, progress, onProgress }: {
   const total = classifications.reduce((count, item) => count + item.examples.length, 0)
   const course = coursePosition('move-symbols')!.course
   const complete = reviewed.length === total
+  const courseComplete = complete && course.lessons.every(lesson => lesson.id === "move-symbols" || lessonRecord(progress, course.id, lesson.id).learnComplete)
   useEffect(() => { onProgress(course.id, 'move-symbols', { started: true }) }, [course.id, onProgress])
   useEffect(() => { if (complete) onProgress(course.id, 'move-symbols', { learnComplete: true }) }, [complete, course.id, onProgress])
 
@@ -68,7 +69,7 @@ export function EvaluationPage({ appearance, progress, onProgress }: {
     <div className="lesson-heading"><h1>Move Evaluation Symbols</h1></div>
     <p className="evaluation-intro">Explore illustrative move judgments. Modern analysis labels vary between platforms and positions; these examples explain specific ideas without engine scores. Traditional symbols such as ! and ? are commentary, separate from SAN.</p>
     <div className="evaluation-list" aria-label="Move classifications">
-      {classifications.map((item, index) => <button key={item.id} aria-pressed={category === index}
+      {classifications.map((item, index) => <button key={item.id} aria-label={item.title} aria-pressed={category === index}
         onClick={() => load(index, 0)} onMouseEnter={() => setDefinition(index)} onMouseLeave={() => setDefinition(undefined)}
         onFocus={() => setDefinition(index)} onBlur={() => setDefinition(undefined)} title={item.definition}>
         <EvaluationIcon classification={item} /><span>{item.title}</span>
@@ -78,7 +79,7 @@ export function EvaluationPage({ appearance, progress, onProgress }: {
     <div className="workspace">
       <div className="play-area">
         <Chessboard appearance={appearance} position={session.position} last={last} flipped={flipped}
-          motionScope={'evaluation:' + scope}
+          motionScope={'evaluation:' + scope} onMove={done ? undefined : uci => { if (uci === line[session.cursor]) advance() }}
           instructional={nextMove ? { arrows: [{ from: nextMove.from, to: nextMove.to, color }], squares: { [nextMove.to]: color } } : undefined}
           manual={marker && <span className="evaluation-badge" style={{ left: (marker.column + .77) * 12.5 + '%', top: marker.row * 12.5 + '%' }}><EvaluationIcon classification={classification} /></span>} />
         <PlaybackControls cursor={session.cursor} count={session.moves.length} onSeek={cursor => setSession(seek(session, cursor))}
@@ -96,7 +97,7 @@ export function EvaluationPage({ appearance, progress, onProgress }: {
           <button className="secondary" onClick={() => load(category, (exampleIndex + 1) % classification.examples.length)}>Next Example</button>
           <button className="secondary" onClick={() => load((category + 1) % classifications.length, 0)}>Next Classification</button>
           <p className="section-title">{reviewed.length} / {total} examples reviewed</p>
-          {complete && <CompletionPanel title="Course complete" summary="You reviewed every move evaluation example.">
+          {complete && <CompletionPanel title={courseComplete ? "Course complete" : "Lesson complete"} summary="You reviewed every move evaluation example.">
             <button className="secondary" onClick={() => { setReviewed([]); load(0, 0) }}>Replay Lesson</button>
             <a className="secondary" href="#notation">Return to Notation &amp; Symbols</a>
           </CompletionPanel>}

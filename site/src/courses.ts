@@ -8,7 +8,15 @@ export const courses: Course[] = [{
   id: 'piece-movement',
   title: 'Piece Movement',
   lessons: pieces.filter(piece => lessons[piece.id]).map(({ id, title, summary }) => ({ id, title, summary: summary! })),
-}, { ...specialMoves, lessons: specialMoves.children }, { ...outcomes, lessons: outcomes.children }, { id: notation.id, title: notation.title, lessons: [{ id: "algebraic", title: "Algebraic Notation", summary: "Read and execute standard algebraic notation." }, { id: "move-symbols", title: "Move Evaluation Symbols", summary: "Explore curated move evaluations.", learnOnly: true }] }]
+}, {
+  id: specialMoves.id, title: specialMoves.title, lessons: specialMoves.children,
+}, {
+  id: outcomes.id, title: outcomes.title, lessons: outcomes.children,
+}, {
+  id: notation.id, title: notation.title,
+  lessons: notation.children.filter(topic => lessons[topic.id] || topic.id === 'move-symbols')
+    .map(topic => ({ id: topic.id, title: topic.title, summary: topic.summary!, learnOnly: topic.id === 'move-symbols' })),
+}]
 
 export function coursePosition(lessonId: string) {
   for (const course of courses) {

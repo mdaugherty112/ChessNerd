@@ -3,9 +3,9 @@ import { section, exercise, question, marks } from '../examples'
 
 const castle = 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1'
 const blocked = '4k3/8/8/8/8/8/8/R3KB1R w KQ - 0 1'
-const checked = 'k3r3/8/8/8/8/8/8/R3K2R w KQ - 0 1'
-const through = 'k4r2/8/8/8/8/8/8/R3K2R w KQ - 0 1'
-const into = 'k5r1/8/8/8/8/8/8/R3K2R w KQ - 0 1'
+const checked = '1k2r3/8/8/8/8/8/8/R3K2R w KQ - 0 1'
+const through = '1k3r2/8/8/8/8/8/8/R3K2R w KQ - 0 1'
+const into = '1k4r1/8/8/8/8/8/8/R3K2R w KQ - 0 1'
 const rookAttacked = 'k6r/8/8/8/8/8/8/4K2R w K - 0 1'
 const lost = '4k3/8/8/8/8/8/8/R3K2R w - - 0 1'
 export const castling: SectionLesson = {
@@ -13,7 +13,15 @@ export const castling: SectionLesson = {
   sections: [
     section('Kingside castling', castle, 'e1g1', 'Move the king two squares toward the h-file rook. The rook crosses to f1 in the same move. Both pieces must retain castling rights.', 'White has castled kingside.', { arrows: [{ from: 'e1', to: 'g1', color: 'green' }, { from: 'h1', to: 'f1', color: 'green' }] }),
     section('Queenside castling', castle, 'e1c1', 'The king travels two squares toward the a-file rook, which lands on d1. All squares between them must be clear.', 'White has castled queenside.', { arrows: [{ from: 'e1', to: 'c1', color: 'green' }, { from: 'a1', to: 'd1', color: 'green' }] }),
-    section('Castling rights', lost, 'e1f1', 'A previously moved king loses both rights. A previously moved rook loses the right on its side. Returning a piece to its original square does not restore the right. Here White has no castling rights.', 'An ordinary king move is possible.'),
+    { title: 'Castling rights', startingFen: '1k6/8/8/8/8/8/8/R3K2R w KQ - 0 1', steps: [
+      { uci: 'h1h2', explanations: [{ title: 'Moving a rook', text: 'Both white rights are initially available. Moving the h1 rook permanently forfeits kingside castling.' }] },
+      { uci: 'b8b7', explanations: [{ title: 'Black replies', text: 'Black makes an ordinary king move.' }] },
+      { uci: 'h2h1', explanations: [{ title: 'Return the rook', text: 'The rook returns home, but its kingside right is gone. Queenside is still available.' }] },
+      { uci: 'b7b8', explanations: [{ title: 'Black returns', text: 'The original piece arrangement is restored.' }] },
+      { uci: 'e1f1', explanations: [{ title: 'Moving the king', text: 'A king move forfeits both castling rights.' }] },
+      { uci: 'b8b7', explanations: [{ title: 'Black replies', text: 'The king can return to e1 on White’s next turn.' }] },
+      { uci: 'f1e1', explanations: [{ title: 'Return the king', text: 'Neither right is restored. Castling rights depend on the game history.' }] },
+    ], conclusion: 'White now has no castling rights, even with the original rook and king placement.' },
     section('Obstacles', blocked, 'f1g2', 'The bishop blocks kingside castling. Move it away first; castling still depends on the opponent’s reply.', 'The path is cleared.', marks('f1','g2')),
     section('Check', checked, 'e1d1', 'You cannot castle out of check. The rook on e8 attacks the king on e1.', 'White escapes by moving the king.', marks('e8','e1','red')),
     section('Attacked crossing square', through, 'e1c1', 'The king cannot cross f1 because it is attacked. Queenside castling is legal here.', 'The king crosses d1 to c1 safely.', marks('f8','f1','red')),
@@ -49,7 +57,12 @@ export const enPassant: SectionLesson = {
       { uci: 'e2e4', explanations: [{ title: 'White advances', text: 'The white pawn moves two squares next to Black’s d4 pawn.', annotations: marks('e2','e4') }] },
       { uci: 'd4e3', explanations: [{ title: 'Capture in the opposite direction', text: 'Black can capture immediately on e3, removing e4.', annotations: marks('d4','e3') }] },
     ], conclusion: 'The rule works for either color.' },
-    section('Opportunity expires', expired, 'e5e6', 'If White makes another move, the right to capture en passant disappears. The identical pawn arrangement alone is insufficient.', 'The pawn advances normally.'),
+    { title: 'Opportunity expires', startingFen: whiteAdvance, steps: [
+      { uci: 'd7d5', explanations: [{ title: 'Capture is available', text: 'Black advances two squares; White has a one-move opportunity on d6.' }] },
+      { uci: 'e1f1', explanations: [{ title: 'White chooses another move', text: 'White chooses to move the king instead. The en passant right expires.' }] },
+      { uci: 'e8f8', explanations: [{ title: 'Black replies', text: 'The pawn arrangement has not changed, but the special capture is no longer legal.' }] },
+      { uci: 'e5e6', explanations: [{ title: 'Too late to capture', text: 'The pawn may advance normally. It can no longer capture the pawn on d5 en passant.' }] },
+    ], conclusion: 'The special capture is available only immediately after the two-square advance.' },
     section('King safety', pinned, 'e5e6', 'Capturing on d6 would expose the white king to the rook along the e-file. En passant must obey king safety too.', 'The pawn stays on the e-file.', marks('e8','e1','red')),
   ],
   exercises: [

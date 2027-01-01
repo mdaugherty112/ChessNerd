@@ -50,7 +50,7 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
   }
   const move = (uci: string) => setState(current => attempt(lesson, current, uci))
   const diagram = learn?.frame?.diagram
-  const annotations = state.mode === 'practice' && state.hint ? practice?.annotations : learn?.frame?.annotations
+  const annotations = state.mode === 'practice' && (state.hint || practice?.question) ? practice?.annotations : learn?.frame?.annotations
   const course = coursePosition(lessonId)!
   const nextLesson = course.course.lessons[course.index + 1]
   useEffect(() => {
@@ -61,6 +61,7 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
     if (state.mode === 'practice' && practice?.complete) onProgress(course.course.id, lessonId, { practiceComplete: true })
   }, [course.course.id, lessonId, state, learn?.complete, practice?.complete, onProgress])
 
+  const drawFacts = lessonId === 'draws' ? outcomeFacts(state.session) : undefined
   const scope = state.mode + ':' + (state.mode === 'learn' ? state.section : state.exercise) + ':' + resetCount
   const copyKey = JSON.stringify([scope, cursor, learn?.frame?.title, learn?.frame?.text, last?.san,
     state.mode === 'practice' && [practice?.objective, practice?.success, state.feedback, state.hint]])
@@ -110,6 +111,12 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
               <span aria-hidden="true" style={{ transform: 'scaleX(' + view.progress / view.total + ')' }} />
             </div>}
             <div className="guide-copy" ref={guideCopy}>
+              {drawFacts && state.mode === 'learn' && <p className="section-title">
+                Recorded occurrences: {drawFacts.repetitions} · Halfmove clock: {drawFacts.halfmoves}
+                {drawFacts.insufficientMaterial ? ' · Dead position (insufficient material)' :
+                  drawFacts.fivefold || drawFacts.seventyFiveMove ? ' · Automatic draw threshold' :
+                  drawFacts.threefold || drawFacts.fiftyMove ? ' · Draw claim threshold' : ''}
+              </p>}
               {learn?.sectionTitle && <p className="section-title">{learn.sectionTitle}</p>}
               {deviation !== undefined && <>
                 <h2>Explore the position</h2>
@@ -128,7 +135,7 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
               {learn?.frame && !learn.complete && <>
                 <h2>{learn.frame.title}</h2>
                 <p>{learn.frame.text}</p>
-                {lessonId === 'draws' && <p>Recorded occurrences: {outcomeFacts(state.session).repetitions} · Halfmove clock: {outcomeFacts(state.session).halfmoves}</p>}
+
               </>}
               {state.mode === 'practice' && practice && <>
                 {complete ? <CompletionPanel
