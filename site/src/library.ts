@@ -22,6 +22,13 @@ export const specialMoves = { id: 'special-moves', title: 'Special Moves', child
   { id: 'promotion', title: 'Promotion', summary: 'Choose a new piece when a pawn reaches the last rank.' },
 ] }
 
+export const outcomes = { id: 'game-outcomes', title: 'Check and Game Outcomes', children: [
+  { id: 'check', title: 'Check', summary: 'Recognize check and find a legal escape.' },
+  { id: 'checkmate', title: 'Checkmate', summary: 'Recognize and deliver mate in one.' },
+  { id: 'stalemate', title: 'Stalemate', summary: 'Recognize and avoid accidental stalemate.' },
+  { id: 'draws', title: 'Other Draw Conditions', summary: 'Distinguish claimable and automatic draws.' },
+] }
+
 export const library: Topic[] = [
   {
     id: 'fundamentals', title: 'Chess Fundamentals',
@@ -30,7 +37,7 @@ export const library: Topic[] = [
       movement,
       { id: 'captures', title: 'Capturing Pieces' },
       specialMoves,
-      { id: 'check', title: 'Check & Checkmate' },
+      outcomes,
       {
         id: 'notation', title: 'Notation & Symbols',
         children: [
