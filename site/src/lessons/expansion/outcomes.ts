@@ -1,4 +1,4 @@
-import type { SectionLesson } from '../lesson'
+import type { SectionLesson, Demonstration } from '../lesson'
 import { section, exercise, question, marks } from '../examples'
 import { startingPosition } from '../../chess/rules'
 
@@ -53,7 +53,7 @@ export const stalemate: SectionLesson = {
 }
 
 const halfmove = (count: number) => '7k/8/8/8/8/8/8/R6K w - - ' + count + ' 80'
-const repetition = Array.from({ length: 4 }, (_, cycle) => ['g1f3','g8f6','f3g1','f6g8'].map((uci, index) => ({
+const repetition: Demonstration[] = Array.from({ length: 4 }, (_, cycle) => ['g1f3','g8f6','f3g1','f6g8'].map((uci, index): Demonstration => ({
   uci, explanations: [{ title: 'Repetition ' + (cycle + 1), text: index === 3
     ? cycle === 1 ? 'After this return the starting position has appeared three times. A correct draw claim is possible.'
       : cycle === 3 ? 'This return makes the fifth occurrence, an automatic draw.' : 'The knights return to their original squares.'

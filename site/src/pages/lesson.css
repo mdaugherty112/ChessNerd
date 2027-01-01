@@ -161,3 +161,21 @@
   .course-navigation a { min-width: 0; }
   .course-navigation a strong { overflow-wrap: anywhere; }
 }
+
+.question-options { display: grid; gap: 6px; }
+.guide .question-options button { margin-top: 6px; padding: 8px; }
+.evaluation-intro { color: var(--muted); line-height: 1.5; }
+.evaluation-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 7px; margin-top: 16px; }
+.evaluation-list button { display: flex; flex-direction: column; gap: 4px; padding: 9px 3px; border: 1px solid var(--rule); background: var(--paper); font-size: 13px; font-weight: 600; }
+.evaluation-list button[aria-pressed=true] { border-color: var(--accent); background: var(--tint); }
+.evaluation-icon { width: 32px; height: 32px; flex: none; vertical-align: middle; }
+.evaluation-definition { color: var(--muted); background: var(--paper); border: 1px solid var(--rule); border-radius: 9px; padding: 12px; margin: 10px 0 20px; min-height: 50px; }
+.history .evaluation-icon { width: 21px; height: 21px; }
+.evaluation-badge { position: absolute; transform: translateX(-50%); }
+.evaluation-badge .evaluation-icon { width: clamp(18px, 6cqw, 32px); height: auto; display: block; }
+.board-layer:has(.evaluation-badge) { z-index: 9; }
+.chessboard[data-motion=moving] .evaluation-badge { visibility: hidden; }
+@media (max-width: 760px) {
+  .evaluation .lesson-heading h1 { white-space: normal; }
+  .evaluation-list { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
+}

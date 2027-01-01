@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import type { Session } from '../chess/session'
 
-export function MoveHistory({ moves, cursor, onSeek }: Pick<Session, 'moves' | 'cursor'> & {
+export function MoveHistory({ moves, cursor, onSeek, renderMark }: Pick<Session, 'moves' | 'cursor'> & {
   onSeek?: (cursor: number) => void
+  renderMark?: (ply: number) => ReactNode
 }) {
   const list = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -25,10 +26,10 @@ export function MoveHistory({ moves, cursor, onSeek }: Pick<Session, 'moves' | '
   function cell(ply?: number) {
     if (!ply) return <td />
     const move = moves[ply - 1]
-    if (!onSeek) return <td aria-current={ply === cursor ? 'step' : undefined}>{move.san}</td>
+    if (!onSeek) return <td aria-current={ply === cursor ? 'step' : undefined}>{move.san}{renderMark?.(ply)}</td>
     return <td><button aria-current={ply === cursor ? 'step' : undefined}
       aria-label={move.number + (move.color === 'w' ? '. ' : '... ') + move.san}
-      onClick={() => onSeek(ply)}>{move.san}</button></td>
+      onClick={() => onSeek(ply)}>{move.san}{renderMark?.(ply)}</button></td>
   }
 
   return <section className="history panel">

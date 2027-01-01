@@ -69,7 +69,8 @@ export function lessonRecord(progress: LearningProgress, courseId: string, lesso
   return progress.lessons[keyFor(courseId, lessonId)] ?? emptyRecord()
 }
 
-export function lessonStatus(record: LessonRecord) {
+export function lessonStatus(record: LessonRecord, learnOnly = false) {
+  if (learnOnly && record.learnComplete) return { id: 'complete', label: 'Learn complete', symbol: '✓' }
   if (record.learnComplete && record.practiceComplete) return { id: 'complete', label: 'Learn and Practice complete', symbol: '✓✓' }
   if (record.learnComplete) return { id: 'learn-complete', label: 'Learn complete', symbol: '✓' }
   if (record.started || record.practiceComplete) return {

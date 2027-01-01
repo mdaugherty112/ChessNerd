@@ -4,6 +4,8 @@ import { Chessboard } from '../components/board/Chessboard'
 import { MoveHistory } from '../components/MoveHistory'
 import { PlaybackControls } from '../components/PlaybackControls'
 import { CompletionPanel } from '../components/CompletionPanel'
+import { CourseNavigation } from '../components/CourseNavigation'
+import { outcomeFacts } from '../chess/outcomes'
 import { CourseProgress } from '../components/CourseProgress'
 import { coursePosition } from '../courses'
 import { advance, answerQuestion, attempt, begin, jump, learnView, nextExercise, previous, practiceView, resetBoard,
@@ -50,7 +52,6 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
   const diagram = learn?.frame?.diagram
   const annotations = state.mode === 'practice' && state.hint ? practice?.annotations : learn?.frame?.annotations
   const course = coursePosition(lessonId)!
-  const previousLesson = course.course.lessons[course.index - 1]
   const nextLesson = course.course.lessons[course.index + 1]
   useEffect(() => {
     onProgress(course.course.id, lessonId, { started: true })
@@ -127,6 +128,7 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
               {learn?.frame && !learn.complete && <>
                 <h2>{learn.frame.title}</h2>
                 <p>{learn.frame.text}</p>
+                {lessonId === 'draws' && <p>Recorded occurrences: {outcomeFacts(state.session).repetitions} · Halfmove clock: {outcomeFacts(state.session).halfmoves}</p>}
               </>}
               {state.mode === 'practice' && practice && <>
                 {complete ? <CompletionPanel
@@ -182,17 +184,7 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
         <MoveHistory moves={moves} cursor={cursor} onSeek={onSeek} />
       </div>
     </div>
-    <nav className="course-navigation" aria-label={course.course.title + ' course navigation'}>
-      <p><span>{course.course.title}</span><strong>{course.index + 1} of {course.course.lessons.length}</strong></p>
-      <div>
-        {previousLesson && <a href={'#' + previousLesson.id} className="secondary">
-          <span>Previous Lesson</span><strong>{previousLesson.title}</strong>
-        </a>}
-        {nextLesson && <a href={'#' + nextLesson.id} className="secondary">
-          <span>Next Lesson</span><strong>{nextLesson.title}</strong>
-        </a>}
-      </div>
-    </nav>
+    <CourseNavigation lessonId={lessonId} />
     <CourseProgress course={course.course} progress={progress} />
   </article>
 }
