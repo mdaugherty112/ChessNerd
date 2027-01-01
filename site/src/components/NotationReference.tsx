@@ -31,7 +31,7 @@ export function NotationReference({ reference, appearance }: { reference: Notati
     </table>}
     {reference.examples?.map(example => <div className="notation-breakdown" key={example.notation}>
       <strong><code>{example.notation}</code></strong>
-      <dl aria-label={'Breakdown of ' + example.notation}>
+      <dl aria-label={'Breakdown of ' + example.notation} style={{ gridTemplateColumns: `repeat(${example.parts.length === 4 ? 2 : Math.min(3, example.parts.length)}, minmax(0, 1fr))` }}>
         {example.parts.map((part, index) => <div key={index}>
           <dt><code>{part.token}</code></dt><dd>{part.meaning}</dd>
         </div>)}

@@ -28,7 +28,7 @@ const stalemateStart = '8/k1P5/2K5/8/8/8/8/8 w - - 0 1'
 const stalemated = '2Q5/k7/2K5/8/8/8/8/8 b - - 0 1'
 const comparison = 'k7/2Q5/2K5/8/8/8/8/8 w - - 0 1'
 
-function matingPattern(title: string, fen: string, uci: string, explanation: string, conclusion: string): TeachingSection {
+function kingOutcomeSection(title: string, fen: string, uci: string, explanation: string, conclusion: string): TeachingSection {
   return { ...section(title, fen, uci, explanation, conclusion, authoredMoveMarks(fen, uci)), kingSafety: 'after' }
 }
 
@@ -59,19 +59,19 @@ function scholarsMate(): TeachingSection {
 export const checkmate: SectionLesson = {
   title: 'Checkmate',
   sections: [
-    matingPattern('Back-rank mate', '6k1/5ppp/8/8/8/8/8/R6K w - - 0 1', 'a1a8',
+    kingOutcomeSection('Back-rank mate', '6k1/5ppp/8/8/8/8/8/R6K w - - 0 1', 'a1a8',
       'The rook can reach the eighth rank. Black’s own pawns seal f7, g7 and h7, leaving the king trapped on the back rank.',
       'Ra8# controls the entire eighth rank, including f8 and h8. The pawns occupy all three squares below the king. Black cannot capture the distant rook or interpose a piece.'),
-    matingPattern('Ladder mate with two rooks', '7k/R7/8/8/8/8/8/1R5K w - - 0 1', 'b1b8',
+    kingOutcomeSection('Ladder mate with two rooks', '7k/R7/8/8/8/8/8/1R5K w - - 0 1', 'b1b8',
       'The rook on a7 creates a barrier along the seventh rank. The other rook climbs to the eighth rank to deliver mate.',
       'Rb8# checks along the eighth rank, while the a7 rook controls g7 and h7. Neither rook can be captured or blocked by Black.'),
-    matingPattern('Queen and king mate', mate, 'g6g7',
+    kingOutcomeSection('Queen and king mate', mate, 'g6g7',
       'The queen can move to g7 with support from the king on f6. The attacking king protects the queen.',
       'Qg7# checks h8. The queen covers g8 and h7, and the king on f6 protects g7 from capture. An adjacent check cannot be blocked.'),
-    matingPattern('Rook and king mate', '7k/8/6K1/8/8/8/8/R7 w - - 0 1', 'a1a8',
+    kingOutcomeSection('Rook and king mate', '7k/8/6K1/8/8/8/8/R7 w - - 0 1', 'a1a8',
       'The white king on g6 controls both nearby seventh-rank escapes. The rook can seal the back rank.',
       'Ra8# checks along the eighth rank and controls g8. The white king controls g7 and h7. The distant rook cannot be captured or blocked by the lone king.'),
-    matingPattern('Smothered mate', '6rk/6pp/7N/8/8/8/8/K7 w - - 0 1', 'h6f7',
+    kingOutcomeSection('Smothered mate', '6rk/6pp/7N/8/8/8/8/K7 w - - 0 1', 'h6f7',
       'The knight jumps to f7, checking the king on h8. Black’s own rook and pawns occupy every adjacent square.',
       'Nf7# cannot be blocked because a knight jumps. No black piece can capture f7, and the king has no escape because its own pieces occupy g8, g7 and h7.'),
     scholarsMate(),
@@ -88,10 +88,10 @@ export const checkmate: SectionLesson = {
 export const stalemate: SectionLesson = {
   title: 'Stalemate',
   sections: [
-    matingPattern('Accidental stalemate', stalemateStart, 'c7c8q', 'Promoting to a queen looks natural, but Black’s king on a7 is safe on its current square while every escape is covered.', 'Stalemate: Black has no legal move and no check, so the game is drawn. The queen covers a8, b8, b7 and a6; the white king covers b6 and b7.'),
-    matingPattern('Avoid the trap', stalemateStart, 'c7c8r', 'Return to the same position and promote to a rook instead. A rook does not control the diagonal squares that the queen covered.', 'The game continues. Black can move to a6. The green squares identify every legal king escape.'),
-    matingPattern('Compare stalemate with mate', comparison, 'c7b6', 'The queen can move to b6, covering a7, b7 and b8 without attacking the king on a8.', 'Qb6 is stalemate. Black has no legal move but the king is safe on a8.'),
-    matingPattern('Same position, different outcome', comparison, 'c7b7', 'Return to the same position. Moving the queen one square higher to b7 checks a8, and the king on c6 protects the queen.', 'Qb7# is checkmate. The same escape squares are unavailable, but now the king is actually in check and cannot capture the protected queen or block the adjacent attack.'),
+    kingOutcomeSection('Accidental stalemate', stalemateStart, 'c7c8q', 'Promoting to a queen looks natural, but Black’s king on a7 is safe on its current square while every escape is covered.', 'Stalemate: Black has no legal move and no check, so the game is drawn. The queen covers a8, b8, b7 and a6; the white king covers b6 and b7.'),
+    kingOutcomeSection('Avoid the trap', stalemateStart, 'c7c8r', 'Return to the same position and promote to a rook instead. A rook does not control the diagonal squares that the queen covered.', 'The game continues. Black can move to a6. The green squares identify every legal king escape.'),
+    kingOutcomeSection('Compare stalemate with mate', comparison, 'c7b6', 'The queen can move to b6, covering a7, b7 and b8 without attacking the king on a8.', 'Qb6 is stalemate. Black has no legal move but the king is safe on a8.'),
+    kingOutcomeSection('Same position, different outcome', comparison, 'c7b7', 'Return to the same position. Moving the queen one square higher to b7 checks a8, and the king on c6 protects the queen.', 'Qb7# is checkmate. The same escape squares are unavailable, but now the king is actually in check and cannot capture the protected queen or block the adjacent attack.'),
   ],
   exercises: [
     { ...question(stalemated, 'Black has no legal moves. What is the result?', ['Checkmate','Stalemate'], 'Stalemate', 'The king is not in check.'), kingSafety: 'both' },

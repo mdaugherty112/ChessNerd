@@ -148,6 +148,7 @@ export function Chessboard({ position, last, flipped, onMove, onIllegalMove, ins
         const label = [
           square, piece ? (piece.color === 'w' ? 'White ' : 'Black ') + names[piece.type] : 'empty',
           recent && 'last move', check && 'in check', highlight && (highlight === 'occupied' ? 'occupied by friendly piece' : 'highlighted ' + highlight),
+          highlight && instructional?.squareLabels?.[square],
           target && (target.capture ? 'legal capture' : 'legal destination'),
         ].filter(Boolean).join(', ')
         const classes = ['square', (row + column) % 2 && 'dark', movable && 'movable',

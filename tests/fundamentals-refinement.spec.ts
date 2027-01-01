@@ -1,0 +1,207 @@
+import { test, expect, type Page } from '@playwright/test'
+import { castling } from '../site/src/lessons/expansion/special'
+import { checkmate } from '../site/src/lessons/expansion/outcomes'
+import { lessons } from '../site/src/lessons/expansion'
+
+const board = (page: Page) => page.locator('main .chessboard')
+const guide = (page: Page) => page.getByRole('region', { name: 'Lesson guide' })
+const action = (page: Page, name: string) => guide(page).getByRole('button', { name, exact: true })
+const square = (page: Page, coordinate: string) => board(page).locator('[data-square="' + coordinate + '"]')
+async function nextSection(page: Page, steps: number) {
+  for (let i = 0; i < steps; i++) await action(page, 'Next Move').click()
+  await action(page, 'Next Section').click()
+}
+async function settings(page: Page) {
+  await page.getByRole('button', { name: 'Settings' }).click()
+  return page.getByRole('dialog', { name: 'Settings' })
+}
+async function atTop(page: Page) { await page.evaluate(() => scrollTo(0, 0)) }
+
+test('four castling tracks are distinct, inside the board, and flip on desktop and mobile', async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('./#castling')
+  for (const [index, section] of castling.sections.entries()) {
+    if ([0,1,8,9].includes(index)) {
+      const green = board(page).locator('.arrows path.green[data-offset="-22"]')
+      const blue = board(page).locator('.arrows path.blue[data-offset="22"]')
+      await expect(green).toHaveCount(1)
+      await expect(blue).toHaveCount(1)
+      async function verify() {
+        const y = async (locator: typeof green) => Number((await locator.getAttribute('transform'))!.match(/translate\([^ ]+ ([^)]+)\)/)![1])
+        const upper = await y(green)
+        const lower = await y(blue)
+        expect(lower - upper).toBe(44)
+        expect(upper - 18).toBeGreaterThanOrEqual(0)
+        expect(lower + 18).toBeLessThanOrEqual(800)
+      }
+      await verify()
+      await atTop(page)
+      await page.screenshot({ path: info.outputPath('castling-' + index + '.png'), fullPage: true })
+      await page.getByRole('button', { name: 'Flip board' }).click()
+      await page.setViewportSize({ width: 390, height: 880 })
+      await verify()
+      await page.getByRole('button', { name: 'Flip board' }).click()
+      await page.setViewportSize({ width: 1280, height: 800 })
+    }
+    for (let i = 0; i < section.steps.length; i++) await action(page, 'Next Move').click()
+    if (index < castling.sections.length - 1) await action(page, 'Next Section').click()
+  }
+  await expect(square(page, 'c8')).toHaveAccessibleName(/Black king/)
+  await expect(square(page, 'd8')).toHaveAccessibleName(/Black rook/)
+})
+
+test('castling movement tracks follow the movement and arrow preferences', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('./#castling')
+  const dialog = await settings(page)
+  await dialog.getByRole('tab', { name: 'Annotations' }).click()
+  await dialog.getByLabel('Green · useful squares and movement').uncheck()
+  await dialog.getByRole('button', { name: 'Save changes' }).click()
+  await expect(board(page).locator('.arrows')).toHaveCount(0)
+})
+
+test('SAN and evaluation knight movement use the global shape preference', async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('./#algebraic')
+  await nextSection(page, 1)
+  await expect(board(page).locator('.arrows [data-shape=angular]')).toHaveCount(1)
+  await atTop(page)
+  await page.screenshot({ path: info.outputPath('notation-knight-angular.png'), fullPage: true })
+  const dialog = await settings(page)
+  await dialog.getByRole('tab', { name: 'Annotations' }).click()
+  await dialog.getByLabel('straight', { exact: true }).check()
+  await dialog.getByRole('button', { name: 'Save changes' }).click()
+  await expect(board(page).locator('.arrows [data-shape=angular]')).toHaveCount(0)
+  await expect(board(page).locator('.arrows [data-shape=straight]')).toHaveCount(1)
+  await page.goto('./#move-symbols')
+  await page.getByRole('button', { name: 'Good', exact: true }).click()
+  await expect(board(page).locator('.arrows [data-shape=straight]')).toHaveCount(1)
+  const second = await settings(page)
+  await second.getByRole('tab', { name: 'Annotations' }).click()
+  await second.getByLabel('angular', { exact: true }).check()
+  await second.getByRole('button', { name: 'Save changes' }).click()
+  await expect(board(page).locator('.arrows [data-shape=angular]')).toHaveCount(1)
+})
+
+test('history identifies future moves after seek and clears on section switch and reset', async ({ page }) => {
+  await page.goto('./#check')
+  await action(page, 'Next Move').click()
+  await expect(square(page, 'd1')).toHaveAccessibleName(/White king/)
+  await expect(page.locator('.history-position')).toContainText('Position after 1. Kd1')
+  await page.getByRole('button', { name: 'First move', exact: true }).click()
+  await expect(square(page, 'e1')).toHaveAccessibleName(/White king/)
+  await expect(page.locator('.history-position')).toContainText('Starting position')
+  await expect(page.getByRole('button', { name: '1. Kd1' })).toHaveAttribute('data-future', 'true')
+  await expect(page.locator('.history [aria-current]')).toHaveCount(0)
+  await page.getByRole('button', { name: '1. Kd1' }).click()
+  await expect(page.locator('.history [aria-current]')).toHaveText('Kd1')
+  await action(page, 'Next Section').click()
+  await expect(page.locator('.history tbody tr')).toHaveCount(0)
+  await expect(square(page, 'e1')).toHaveAccessibleName(/White king/)
+  await action(page, 'Next Move').click()
+  await page.getByRole('button', { name: 'Reset board' }).click()
+  await expect(board(page)).toHaveAttribute('data-motion', 'settled')
+  await expect(page.locator('.history tbody tr')).toHaveCount(0)
+  await expect(square(page, 'e1')).toHaveAccessibleName(/White king/)
+})
+
+test('all six mate patterns show real check and unavailable escapes; practice reveals only on feedback', async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const errors: string[] = []
+  page.on('pageerror', e => errors.push(e.message))
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
+  await page.goto('./#checkmate')
+  for (const [index, section] of checkmate.sections.entries()) {
+    await expect(guide(page)).toContainText(section.title)
+    for (const step of section.steps) await action(page, 'Next Move').click()
+    await expect(page.getByRole('status')).toHaveText('Checkmate')
+    await expect(board(page).locator('.in-check')).toHaveCount(1)
+    await expect(board(page).locator('.highlight.green')).toHaveCount(0)
+    await expect(board(page).locator('.highlight.red, .highlight.occupied').first()).toBeVisible()
+    await expect(guide(page)).toContainText('0 legal moves overall')
+    await atTop(page)
+    await page.screenshot({ path: info.outputPath('mate-' + index + '.png'), fullPage: true })
+    if (index < checkmate.sections.length - 1) await action(page, 'Next Section').click()
+  }
+  await action(page, 'Start Practice').click()
+  await expect(guide(page).locator('.king-safety-legend')).toHaveCount(0)
+  await expect(board(page).locator('.highlight')).toHaveCount(0)
+  const move = checkmate.exercises[0].acceptedMoves[0]
+  await square(page, move.slice(0,2)).click()
+  await square(page, move.slice(2,4)).click()
+  await expect(guide(page)).toContainText('0 legal moves overall')
+  expect(errors).toEqual([])
+})
+
+test('queen promotion stalemate versus rook promotion escape has accurate, distinct marks', async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' })
+  await page.goto('./#stalemate')
+  await action(page, 'Next Move').click()
+  await expect(page.getByRole('status')).toHaveText('Stalemate')
+  await expect(board(page).locator('.in-check')).toHaveCount(0)
+  await expect(board(page).locator('.highlight.green')).toHaveCount(0)
+  await expect(square(page, 'a6')).toHaveAccessibleName(/attacked king destination/)
+  await atTop(page)
+  await page.screenshot({ path: info.outputPath('stalemate-queen.png'), fullPage: true })
+  await action(page, 'Next Section').click()
+  await action(page, 'Next Move').click()
+  await expect(page.getByRole('status')).toHaveText('Black to move')
+  await expect(square(page, 'a6')).toHaveAccessibleName(/legal king escape/)
+  await expect(board(page).locator('.in-check')).toHaveCount(0)
+  await page.setViewportSize({ width: 390, height: 880 })
+  await page.getByRole('button', { name: 'Flip board' }).click()
+  await atTop(page)
+  await page.screenshot({ path: info.outputPath('stalemate-rook-mobile.png'), fullPage: true })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  await page.getByRole('button', { name: 'Reset board' }).click()
+  await action(page, 'Start Practice').click()
+  await expect(page.getByRole('status')).toHaveText('Assess Black’s position')
+  await expect(guide(page).locator('.king-safety-legend')).toHaveCount(0)
+  await action(page, 'Show Hint').click()
+  await expect(page.getByRole('status')).toHaveText('Stalemate')
+  await expect(guide(page).locator('.king-safety-legend')).toBeVisible()
+})
+
+test('notation reference uses selected pieces and traditional symbols live only in evaluation', async ({ page }, info) => {
+  const errors: string[] = []
+  page.on('pageerror', e => errors.push(e.message))
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('./#algebraic')
+  await nextSection(page, 1)
+  const table = page.getByRole('table', { name: 'Chess piece identifiers' })
+  await expect(table.locator('tbody tr')).toHaveCount(6)
+  await expect(table.getByRole('row', { name: /Pawn No letter e4/ })).toBeVisible()
+  const knightSrc = await square(page, 'g1').locator('img').getAttribute('src')
+  await expect(table.getByRole('row', { name: /Knight N Nf3/ }).locator('img')).toHaveAttribute('src', knightSrc!)
+  await expect(page.getByLabel('Breakdown of Nf3')).toContainText('Destination file')
+  await atTop(page)
+  await page.screenshot({ path: info.outputPath('notation-reference-desktop.png'), fullPage: true })
+  await page.setViewportSize({ width: 320, height: 880 })
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' })
+  await atTop(page)
+  await page.screenshot({ path: info.outputPath('notation-reference-mobile.png'), fullPage: true })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  const notation = lessons.algebraic!
+  if (!('exercises' in notation)) throw Error('Expected exercises')
+  expect(notation.exercises).toHaveLength(12)
+  expect(notation.exercises.every(exercise => !/serious mistake|traditional symbol/i.test(exercise.objective))).toBe(true)
+  await page.goto('./#move-symbols')
+  await page.getByText('Traditional move-quality annotations', { exact: true }).click()
+  await expect(page.getByRole('table', { name: 'Traditional annotation symbols' }).locator('tbody tr')).toHaveCount(6)
+  await expect(action(page, 'Start Practice')).toHaveCount(0)
+  expect(errors).toEqual([])
+})
+
+test('previously earned Checkmate completion remains after the expanded lesson is replayed', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('chessnerd.learning-progress', JSON.stringify({
+    version: 1, lessons: { 'game-outcomes/checkmate': { started: true, learnComplete: true, practiceComplete: true } },
+  })))
+  await page.goto('./#checkmate')
+  await expect(page.getByRole('img', { name: 'Learn and Practice complete' })).toBeVisible()
+  await action(page, 'Next Move').click()
+  await page.getByRole('button', { name: 'Reset board' }).click()
+  await action(page, 'Start Practice').click()
+  page.once('dialog', dialog => dialog.accept())
+  await action(page, 'Restart Practice').click()
+  await expect(page.getByRole('img', { name: 'Learn and Practice complete' })).toBeVisible()
+})

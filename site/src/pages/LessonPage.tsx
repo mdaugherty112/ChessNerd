@@ -56,6 +56,7 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
   const showKingSafety = learn?.showKingSafety || (state.mode === 'practice' && (
     (state.hint && (practice?.kingSafety === 'hint' || practice?.kingSafety === 'both')) ||
     (practice?.solved && (practice.kingSafety === 'result' || practice.kingSafety === 'both'))))
+  const hideOutcome = state.mode === 'practice' && practice?.question && practice.kingSafety && !state.hint && !practice.solved
   const annotations = useMemo(() => showKingSafety ? withKingSafety(position, baseAnnotations) : baseAnnotations,
     [position, baseAnnotations, showKingSafety])
   const course = coursePosition(lessonId)!
@@ -88,7 +89,7 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
       <span className="portrait">{["pawn", "knight", "bishop", "rook", "queen", "king"].includes(portrait) ? <Piece id={portrait} /> : <Icon name="fundamentals" />}</span>
       <h1>{lesson.title}</h1>
       <span className={'turn ' + (diagram ? 'diagram' : position.turn)} role="status">
-        {diagram ? 'Movement diagram' : position.status}
+        {diagram ? 'Movement diagram' : hideOutcome ? 'Assess ' + (position.turn === 'w' ? 'White' : 'Black') + '’s position' : position.status}
       </span>
     </div>
     <div className="workspace">

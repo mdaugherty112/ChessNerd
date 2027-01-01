@@ -54,7 +54,7 @@ export function kingSafetyAnnotations(position: Position): Annotations {
   return { squares, squareLabels, arrows }
 }
 
-// Give the derived king-safety marks priority on neighboring squares while
+// Use only the surrounding squares as king-safety marks while
 // retaining explicitly authored instructional arrows for the move.
 export function withKingSafety(position: Position, authored?: Annotations): Annotations {
   const safety = kingSafetyAnnotations(position)
@@ -63,5 +63,5 @@ export function withKingSafety(position: Position, authored?: Annotations): Anno
     const key = [arrow.from, arrow.to, arrow.color, arrow.offset].join(':')
     if (!arrows.has(key)) arrows.set(key, arrow)
   }
-  return { squares: { ...authored?.squares, ...safety.squares }, squareLabels: safety.squareLabels, arrows: [...arrows.values()] }
+  return { squares: safety.squares, squareLabels: safety.squareLabels, arrows: [...arrows.values()] }
 }

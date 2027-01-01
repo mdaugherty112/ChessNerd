@@ -11,8 +11,8 @@ const lost = '4k3/8/8/8/8/8/8/R3K2R w - - 0 1'
 export const castling: SectionLesson = {
   title: 'Castling',
   sections: [
-    section('Kingside castling', castle, 'e1g1', 'Move the king two squares toward the h-file rook. The rook crosses to f1 in the same move. Both pieces must retain castling rights.', 'White has castled kingside.'),
-    section('Queenside castling', castle, 'e1c1', 'The king travels two squares toward the a-file rook, which lands on d1. All squares between them must be clear.', 'White has castled queenside.'),
+    section('Kingside castling', castle, 'e1g1', 'The green arrow shows the king moving two squares toward the h-file rook. The blue arrow shows the rook crossing to f1 in the same move. Both pieces must retain castling rights.', 'White has castled kingside.'),
+    section('Queenside castling', castle, 'e1c1', 'The green king arrow travels two squares toward the a-file rook. The blue rook arrow ends on d1. All squares between them must be clear.', 'White has castled queenside.'),
     { title: 'Castling rights', startingFen: '1k6/8/8/8/8/8/8/R3K2R w KQ - 0 1', steps: [
       { uci: 'h1h2', explanations: [{ title: 'Moving a rook', text: 'Both white rights are initially available. Moving the h1 rook permanently forfeits kingside castling.' }] },
       { uci: 'b8b7', explanations: [{ title: 'Black replies', text: 'Black makes an ordinary king move.' }] },
