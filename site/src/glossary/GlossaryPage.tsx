@@ -66,7 +66,7 @@ export function GlossaryPage({ id, appearance }: { id?: string, appearance: Appe
   </article>
   const entries = findTerms(query, category)
   return <article className="glossary">
-    <h1>Chess Glossary</h1>
+    <h1>Chess Glossary</h1><a className="secondary" href="#terminology-training">Study flashcards and quizzes</a>
     <div className="training-controls">
       <label>Search terminology <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search terms or definitions" /></label>
       <label>Category <select value={category} onChange={e => setCategory(e.target.value)}><option value="">All categories</option>

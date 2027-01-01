@@ -39,7 +39,7 @@ export const notation = { id: 'notation', title: 'Notation & Symbols', children:
   { id: 'analysis', title: 'Understanding Engine Analysis' },
 ] }
 
-export const glossaryTopic: Topic = { id: "glossary", title: "Chess Glossary" }
+export const glossaryTopic: Topic = { id: "glossary", title: "Chess Glossary", children: [{ id: 'terminology-training', title: 'Flashcards & Quizzes' }] }
 
 export const library: Topic[] = [
   {
