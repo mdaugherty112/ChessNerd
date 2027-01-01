@@ -42,8 +42,7 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
   }
   const restartPractice = () => {
     if (state.mode !== 'practice') return
-    const progressed = state.completedExercises.length > 0 || state.session.cursor > 0
-    if (progressed && !window.confirm('Restart this practice session? Its exercise progress will be cleared.')) return
+    if (!window.confirm('Restart this practice session? Its exercise progress will be cleared.')) return
     setResetCount(count => count + 1)
     setState(begin(lesson, 'practice'))
   }
@@ -136,8 +135,6 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
                     ? `You completed ${practice.progress} of ${practice.total} exercises in ${lesson.title}.`
                     : `You completed the final ${lesson.title} lesson and all ${practice.total} exercises in ${course.course.title}.`}>
                   {nextLesson && <a className="action" href={'#' + nextLesson.id}>Next Lesson: {nextLesson.title} <Icon name="arrow" /></a>}
-                  <button className="secondary" onClick={retry}>Retry Exercise</button>
-                  <button className="secondary" onClick={restartPractice}>Restart Practice</button>
                 </CompletionPanel> : <>
                   {state.feedback === 'correct' &&
                     <p className="correct">Correct! You played {last.san}.</p>}
@@ -173,8 +170,8 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
                 onClick={() => setState({ ...state, hint: !state.hint })}>
                 {state.hint ? 'Hide Hint' : 'Show Hint'}
               </button>}
-            {practice.solved && !complete &&
-              <button className="secondary" onClick={retry}>Retry Exercise</button>}
+            <button className="secondary" onClick={retry}>Retry Exercise</button>
+            <button className="secondary" onClick={restartPractice}>Restart Practice</button>
             <button className="secondary" onClick={() => setState(begin(lesson, 'learn'))}>Back to Learn</button>
           </>}
         </section>
