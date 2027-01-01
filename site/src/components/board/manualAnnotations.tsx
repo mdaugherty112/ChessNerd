@@ -37,7 +37,7 @@ export function useManualAnnotations(position: object, scope: string, flipped: b
   function select(square: Square) {
     if (tool === 'square') toggle(square, square)
     else if (!origin) setOrigin(square)
-    else { toggle(origin, square); setOrigin(undefined) }
+    else { if (origin !== square) toggle(origin, square); setOrigin(undefined) }
   }
   function begin(event: PointerEvent<HTMLButtonElement>, square: Square) {
     if (!enabled || event.button !== 2 || !event.isPrimary) return false

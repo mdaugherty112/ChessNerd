@@ -124,7 +124,7 @@ export function generateQuestion(activity: Activity, variant: string): VisionQue
     if (variant === 'Pinned piece movement') {
       const geometric = attacksFrom(position, rook), legal = position.legal.filter(move => move.from === rook).map(move => move.to)
       return selectSet('Select every legal rook destination. The rook is pinned to its king.', position, rook, legal,
-        'The e-file must stay blocked or the attacker must be captured.', 'The rook controls ' + geometric.join(', ') + ' but only highlighted squares are legal.')
+        'The pinning line must stay blocked or the attacker must be captured.', 'The rook controls ' + geometric.join(', ') + ' but only highlighted squares are legal.')
     }
     if (variant === 'King safety') {
       const king = square('e1'), target = square(one(['d1','d2','f1','f2'] as Square[]))
@@ -134,16 +134,17 @@ export function generateQuestion(activity: Activity, variant: string): VisionQue
     }
     if (variant === 'Attacking pieces') {
       const target = square('d5')
-      return { ...selectSet('Which White pieces control ' + target + '?', position, target, attackersOf(position, target, 'w'),
-        'Look backwards along each possible attack line.', 'Selected pieces control the target.'), marked: [target] }
+      const attackers = attackersOf(position, target, 'w')
+      return { ...selectSet('Which White pieces control ' + target + '?', position, target, attackers,
+        'Look backwards along each possible attack line.', 'Selected pieces control the target.'), marked: [target], reveal: arrows(attackers.map(from => from + target).join(' ')) }
     }
     if (variant === 'Undefended pieces') return { ...selectSet('Select all undefended black pieces, excluding the king.', position, 'g8',
       undefendedPieces(position, 'b'), 'A piece is undefended when no friendly piece attacks its square.', 'These black pieces have no friendly defenders.'), reveal: {} }
     if (variant === 'Legal captures') {
       const target = square('b5')
+      const capturers = [...new Set(position.legal.filter(move => move.to === target && move.capture).map(move => move.from))]
       return { ...selectSet('Which White piece can legally capture the queen on ' + target + '?', position, target,
-        [...new Set(position.legal.filter(move => move.to === target && move.capture).map(move => move.from))],
-        'Check actual move legality, including king safety.', 'Only legal capturers are highlighted.'), marked: [target] }
+        capturers, 'Check actual move legality, including king safety.', 'Only legal capturers are highlighted.'), marked: [target], reveal: arrows(capturers.map(from => from + target).join(' ')) }
     }
     const targets = attacksFrom(position, knight).filter(target => variant === 'Attacked pieces' ? position.pieces.get(target)?.color === 'b'
       : variant === 'Defended pieces' ? position.pieces.get(target)?.color === 'w' : true)

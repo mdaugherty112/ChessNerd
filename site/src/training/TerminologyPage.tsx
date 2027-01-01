@@ -94,7 +94,7 @@ function TerminologyQuestion({ question, mode, appearance, onNext }: { question:
     <div className={position ? 'workspace' : ''}>
       {position && <div className="training-board">
         <Chessboard position={position} flipped={flipped} appearance={appearance} onMove={moveBased && !revealed ? move : undefined}
-          onIllegalMove={moveBased && !revealed ? () => answer(false) : undefined} label="Terminology exercise board" />
+          instructional={revealed ? question.annotations : undefined} onIllegalMove={moveBased && !revealed ? () => answer(false) : undefined} label="Terminology exercise board" />
         <button onClick={() => setFlipped(value => !value)}>Flip board</button>
         {revealed && moveBased && correct === false && <button onClick={() => {
           const solution = initial?.legal.find(item => item.uci === question.acceptedMoves![0])
@@ -110,7 +110,7 @@ function TerminologyQuestion({ question, mode, appearance, onNext }: { question:
         {revealed && <div className="training-feedback" role="status">
           {correct !== undefined && <strong>{correct ? 'Correct!' : 'Incorrect'}</strong>}
           <h3>{question.term.name}</h3><p>{question.term.definition}</p>
-          {moveBased && <p>Accepted move{question.acceptedMoves!.length > 1 ? 's' : ''} {question.answer}</p>}
+          {moveBased && <p>Accepted move{question.acceptedMoves!.length > 1 ? 's' : ''} {question.acceptedMoves!.map(uci => initial?.legal.find(move => move.uci === uci)?.san ?? uci).join(' or ')}</p>}
           <p>{question.term.explanation}</p>
           <a href={'#glossary-' + question.term.id} target="_blank" rel="noopener">Review glossary entry</a>
         </div>}

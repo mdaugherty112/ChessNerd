@@ -9,3 +9,8 @@
 .training-board > button { margin-top: 8px; }
 .training-result ul { padding: 12px 24px; }
 .training-page progress { accent-color: var(--accent); max-width: 100%; }
+
+.training-result p { margin: 10px 0; line-height: 1.55; }
+.mastery-list { display: grid; gap: 8px; margin: 16px 0; }
+.mastery-list details { padding: 10px; border: 1px solid var(--rule); border-radius: 8px; }
+.mastery-list summary { cursor: pointer; }

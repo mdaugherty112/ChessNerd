@@ -13,6 +13,7 @@ test('coordinate practice works flipped, without labels and persists heatmap res
   await page.getByRole('button', { name: 'Next exercise' }).click()
   await page.getByRole('button', { name: 'End session' }).click()
   await expect(page.getByText(/1 \/ 1 correct/)).toBeVisible()
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
   await page.screenshot({ path: info.outputPath('vision-heatmap.png'), fullPage: true })
   await page.reload()
   await page.getByRole('button', { name: 'Practice', exact: true }).click()
@@ -28,6 +29,7 @@ test('pathfinder finds, selects and plays alternative shortest routes', async ({
   await page.getByLabel('Alternative route').selectOption('1')
   await page.getByRole('button', { name: 'Next step' }).click()
   await expect(page.getByText(/Step 1 of 2/)).toBeVisible()
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
   await page.screenshot({ path: info.outputPath('knight-pathfinder.png'), fullPage: true })
 })
 
@@ -39,5 +41,6 @@ test('hidden-board mental visualization reveals route after answering', async ({
   await expect(page.locator('.chessboard')).toHaveCount(0)
   await page.locator('.training-options button').first().click()
   await expect(page.getByRole('group', { name: 'Route playback board' })).toBeVisible()
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
   await page.screenshot({ path: info.outputPath('mental-visualization.png'), fullPage: true })
 })

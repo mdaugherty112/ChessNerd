@@ -15,6 +15,7 @@ for (const id of ids) test(id + ' lesson opens, completes Learn and accepts prac
     await guide.getByRole('button', { name: /Next Move|Next Section|Next Explanation/ }).click()
   }
   await expect(guide.getByText(/Lesson complete|Course complete/, { exact: true })).toBeVisible()
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
   await page.screenshot({ path: info.outputPath(id + '-learn.png'), fullPage: true })
   await guide.getByRole('button', { name: 'Start Practice' }).click()
   for (const [index, exercise] of lesson.exercises.entries()) {
@@ -24,7 +25,10 @@ for (const id of ids) test(id + ' lesson opens, completes Learn and accepts prac
       await page.locator('.play-area [data-square="' + uci.slice(0,2) + '"]').click()
       await page.locator('.play-area [data-square="' + uci.slice(2,4) + '"]').click()
     }
-    if (index === 0) await page.screenshot({ path: info.outputPath(id + '-practice.png'), fullPage: true })
+    if (index === 0) {
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+      await page.screenshot({ path: info.outputPath(id + '-practice.png'), fullPage: true })
+    }
     if (index < lesson.exercises.length - 1) await guide.getByRole('button', { name: 'Next Exercise' }).click()
   }
   await expect(guide.getByText(/Practice complete|Course complete/, { exact: true })).toBeVisible()

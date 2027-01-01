@@ -5,7 +5,7 @@ import { kingSafetyAnnotations } from '../chess/kingSafety'
 import type { Square } from '../chess/rules'
 import { squareAt } from '../chess/coordinates'
 import { activities, generateQuestion, relationships, type Activity, type VisionQuestion } from './activities'
-import { diagram, isShortestKnightRoute, knightDestinations, knightDistances, singlePiece, squareColor, sliderDestinations } from './geometry'
+import { attacksFrom, diagram, isShortestKnightRoute, knightDestinations, knightDistances, singlePiece, squareColor, sliderDestinations } from './geometry'
 import { KnightPathfinder, RoutePlayback } from './KnightPathfinder'
 import { emptyVision, finishVision, readVision, saveVision, updateVision, type Stats, type VisionProgress } from './progress'
 import './vision.css'
@@ -38,15 +38,22 @@ const teaching: Record<string, string[]> = {
 function VisionLearn({ activity, appearance }: { activity: Activity, appearance: Appearance }) {
   const [flipped, setFlipped] = useState(false)
   const [showCoordinates, setCoordinates] = useState(true)
-  const [square, setSquare] = useState<Square>('d4')
+  const attackQuestion = useMemo(() => activity.id === 'vision-attacks' ? generateQuestion(activity, 'Pinned piece movement') : undefined, [activity])
+  const [square, setSquare] = useState<Square>(attackQuestion?.from ?? 'd4')
   const [slider, setSlider] = useState<'b' | 'r' | 'q'>('b')
   const [guidance, setGuidance] = useState(true)
+  const [blocker, setBlocker] = useState(false)
+  const [attackView, setAttackView] = useState('King safety')
   const board = useMemo(() => activity.id === 'vision-knight' ? singlePiece(square, 'n') :
-    activity.id === 'vision-sliding' ? singlePiece(square, slider) : activity.id === 'vision-attacks' ?
-      generateQuestion(activity, 'Pinned piece movement').board : diagram(), [activity, square, slider])
+    activity.id === 'vision-sliding' ? blocker ? diagram([[square, { color: 'w', type: slider }],
+      [sliderDestinations(square, slider)[0], { color: 'w', type: 'p' }]]) : singlePiece(square, slider) :
+      attackQuestion?.board ?? diagram(), [activity, square, slider, blocker, attackQuestion])
   const marks = activity.id === 'vision-knight' ? relationships(square, knightDestinations(square)) :
-    activity.id === 'vision-sliding' ? relationships(square, sliderDestinations(square, slider)) :
-    activity.id === 'vision-attacks' && 'fen' in board ? kingSafetyAnnotations(board) :
+    activity.id === 'vision-sliding' ? relationships(square, sliderDestinations(square, slider, board.pieces).filter(target => !board.pieces.has(target))) :
+    activity.id === 'vision-attacks' && 'fen' in board ? attackView === 'King safety' ? kingSafetyAnnotations(board) :
+      relationships(square, attackView === 'Legal moves' ? board.legal.filter(move => move.from === square).map(move => move.to) :
+        attackView === 'Defended pieces' ? attacksFrom(board, square).filter(target => board.pieces.get(target)?.color === board.pieces.get(square)?.color && board.pieces.has(target)) :
+          attacksFrom(board, square)) :
     activity.id === 'vision-coordinates' ? { squares: { d4: 'green' as const, e4: 'green' as const, d5: 'green' as const, e5: 'green' as const } } : undefined
   return <>
     <div className="workspace">
@@ -60,7 +67,11 @@ function VisionLearn({ activity, appearance }: { activity: Activity, appearance:
           <button aria-pressed={guidance} onClick={() => setGuidance(value => !value)}>Guidance</button>
           {activity.id === 'vision-sliding' && <label>Piece <select aria-label="Sliding piece" value={slider} onChange={e => setSlider(e.target.value as typeof slider)}>
             <option value="b">Bishop</option><option value="r">Rook</option><option value="q">Queen</option></select></label>}
+          {activity.id === 'vision-sliding' && <button aria-pressed={blocker} onClick={() => setBlocker(value => !value)}>Show blocker</button>}
+          {activity.id === 'vision-attacks' && <label>Visualization <select aria-label="Attack visualization" value={attackView} onChange={e => setAttackView(e.target.value)}>
+            <option>King safety</option><option>Attacked squares</option><option>Defended pieces</option><option>Legal moves</option></select></label>}
         </div>
+        {activity.id === 'vision-coordinates' && <p role="status">{square} is file {square[0]}, rank {square[1]}.</p>}
         {activity.id === 'vision-colors' && <p role="status">{square} is {squareColor(square).toLowerCase()}.</p>}
         {activity.id === 'vision-knight' && <p role="status">{square} has {knightDestinations(square).length} one-move destinations.</p>}
       </div>
@@ -199,7 +210,7 @@ function VisionExercise({ question: q, appearance, flipped, coordinates, assista
   const route = q.sequence ?? (q.mode === 'route' ? q.answers as Square[] : undefined)
   const playback = route && feedback !== undefined
   return <section className="panel training-question">
-    <div className="workspace">
+    <div className={hidden && feedback === undefined ? 'vision-hidden' : 'workspace'}>
       <div>
         {playback ? <RoutePlayback route={route} piece={q.piece ?? 'n'} appearance={appearance} flipped={flipped} /> : (!hidden || feedback !== undefined) &&
           <Chessboard position={displayed} appearance={appearance} flipped={flipped} showCoordinates={coordinates || hint >= 2}
