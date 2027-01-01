@@ -1,4 +1,4 @@
-import { pieces, specialMoves, outcomes, notation } from './library'
+import { pieces, specialMoves, outcomes, notation, fundamentalTactics, coordination } from './library'
 import { lessons } from './lessons/expansion'
 
 export type CourseLesson = { id: string, title: string, summary: string, learnOnly?: boolean }
@@ -16,6 +16,10 @@ export const courses: Course[] = [{
   id: notation.id, title: notation.title,
   lessons: notation.children.filter(topic => lessons[topic.id] || topic.id === 'move-symbols')
     .map(topic => ({ id: topic.id, title: topic.title, summary: topic.summary!, learnOnly: topic.id === 'move-symbols' })),
+}, {
+  id: fundamentalTactics.id, title: fundamentalTactics.title, lessons: fundamentalTactics.children,
+}, {
+  id: coordination.id, title: coordination.title, lessons: coordination.children.filter(topic => lessons[topic.id]),
 }]
 
 export function coursePosition(lessonId: string) {

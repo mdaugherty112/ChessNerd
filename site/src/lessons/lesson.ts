@@ -9,6 +9,7 @@ export type Explanation = {
   annotations?: Annotations
   diagram?: InstructionalDiagram
   reference?: NotationReferenceData
+  comparison?: { fen: string, caption: string, annotations: Annotations }
 }
 
 export type Demonstration = {
@@ -21,6 +22,7 @@ export type TeachingSection = {
   startingFen: string
   steps: Demonstration[]
   conclusion: string
+  conclusionAnnotations?: Annotations
   kingSafety?: 'before' | 'after'
 }
 
@@ -42,13 +44,16 @@ type LineLesson = TeachingSection & {
 
 export type SectionLesson = {
   title: string
+  directSections?: boolean
+  glossaryId?: string
+  relatedLessons?: string[]
   sections: [TeachingSection, ...TeachingSection[]]
   exercises: [Exercise, ...Exercise[]]
 }
 
 export type Lesson = LineLesson | SectionLesson
 
-type Learn = { mode: 'learn', session: Session, section: number, explanation: number }
+type Learn = { mode: 'learn', session: Session, section: number, explanation: number, completedSections: number[] }
 type Practice = {
   mode: 'practice'
   session: Session
@@ -65,7 +70,7 @@ function sections(lesson: Lesson): TeachingSection[] {
 
 export function begin(lesson: Lesson, mode: LessonState['mode']): LessonState {
   if (mode === 'learn') {
-    return { mode, session: start(sections(lesson)[0].startingFen), section: 0, explanation: 0 }
+    return { mode, session: start(sections(lesson)[0].startingFen), section: 0, explanation: 0, completedSections: [] }
   }
   const fen = 'exercises' in lesson ? lesson.exercises[0].startingFen : lesson.startingFen
   return { mode, session: start(fen), exercise: 0, completedExercises: [], hint: false }
@@ -79,11 +84,12 @@ export function learnView(lesson: Lesson, state: Learn) {
   const deviation = mismatch === -1 ? undefined : mismatch
   const step = deviation === undefined ? section.steps[cursor] : undefined
   const sectionComplete = deviation === undefined && !step
-  const complete = sectionComplete && index === all.length - 1
+  const direct = 'sections' in lesson && lesson.directSections
+  const complete = sectionComplete && (direct ? state.completedSections.length === all.length : index === all.length - 1)
   const frame: Explanation | undefined = deviation !== undefined ? undefined
     : step?.explanations[explanation] ?? {
       title: complete ? 'Example complete' : 'Section complete',
-      text: section.conclusion,
+      text: section.conclusion, annotations: section.conclusionAnnotations,
     }
   const multi = 'sections' in lesson
   return {
@@ -91,7 +97,7 @@ export function learnView(lesson: Lesson, state: Learn) {
     showKingSafety: deviation === undefined && (section.kingSafety === "before" ? !sectionComplete : section.kingSafety === "after" && sectionComplete),
     sectionTitle: multi ? section.title : undefined,
     more: !!step?.explanations[explanation + 1],
-    progress: multi ? index + Number(sectionComplete) : cursor,
+    progress: multi ? direct ? state.completedSections.length : index + Number(sectionComplete) : cursor,
     total: multi ? all.length : section.steps.length,
     label: multi ? 'Sections completed' : 'Moves completed',
     unit: multi ? 'sections' : 'moves',
@@ -122,15 +128,24 @@ export function practiceView(lesson: Lesson, state: Practice) {
   }
 }
 
-function playLearnMove(state: Learn, uci: string): Learn {
+function playLearnMove(lesson: Lesson, state: Learn, uci: string): Learn {
   const session = play(state.session, uci)
-  return session === state.session ? state : { ...state, session, explanation: 0 }
+  if (session === state.session) return state
+  const next = { ...state, session, explanation: 0 }
+  if (learnView(lesson, next).sectionComplete && !state.completedSections.includes(state.section))
+    next.completedSections = [...state.completedSections, state.section]
+  return next
+}
+export function selectSection(lesson: Lesson, state: Learn, index: number): Learn {
+  const section = sections(lesson)[index]
+  if (!section || !Number.isInteger(index)) return state
+  return { ...state, section: index, session: start(section.startingFen), explanation: 0 }
 }
 
 export function attempt(lesson: Lesson, state: LessonState, uci: string): LessonState {
   const { session } = state
   if (state.mode === 'learn') {
-    return learnView(lesson, state).frame?.diagram ? state : playLearnMove(state, uci)
+    return learnView(lesson, state).frame?.diagram ? state : playLearnMove(lesson, state, uci)
   }
 
   const view = practiceView(lesson, state)
@@ -195,6 +210,7 @@ export function previous(lesson: Lesson, state: Learn): Learn {
   // Revisit the completed authored line, including its final move and conclusion.
   const section = state.section - 1
   const prior = all[section]
+  if ('sections' in lesson && lesson.directSections && !state.completedSections.includes(section)) return selectSection(lesson, state, section)
   const session = prior.steps.reduce((current, step) => play(current, step.uci), start(prior.startingFen))
   return { ...state, section, session, explanation: 0 }
 }
@@ -202,10 +218,15 @@ export function previous(lesson: Lesson, state: Learn): Learn {
 export function advance(lesson: Lesson, state: Learn): Learn {
   const view = learnView(lesson, state)
   if (view.more) return { ...state, explanation: state.explanation + 1 }
-  if (view.step) return playLearnMove(state, view.step.uci)
+  if (view.step) return playLearnMove(lesson, state, view.step.uci)
   if (view.sectionComplete && !view.complete) {
-    const section = state.section + 1
-    return { ...state, section, session: start(sections(lesson)[section].startingFen), explanation: 0 }
+    const all = sections(lesson)
+    if ('sections' in lesson && lesson.directSections) {
+      const following = all.findIndex((_, i) => i > state.section && !state.completedSections.includes(i))
+      const section = following >= 0 ? following : all.findIndex((_, i) => !state.completedSections.includes(i))
+      return selectSection(lesson, state, section)
+    }
+    return selectSection(lesson, state, state.section + 1)
   }
   return state
 }
