@@ -96,3 +96,26 @@ test('angular geometry takes the long leg first in all eight directions and flip
   }
   expect(knightBend(origin, [350, 250])).toBeUndefined()
 })
+
+test('animation speeds survive storage and older version 1 settings and presets migrate', async () => {
+  const { animationDuration } = await import('./useAnimationDuration')
+  const old = defaults()
+  const { animation: _animation, ...legacyAppearance } = old.appearance
+  const migrated = decodePreferences({ version: 1, appearance: { ...legacyAppearance, theme: 'dark' },
+    presets: [{ name: 'Old', appearance: legacyAppearance }] })!
+  expect(migrated.appearance.theme).toBe('dark')
+  expect(migrated.appearance.animation).toEqual({ enabled: true, speed: 'normal' })
+  expect(migrated.presets[0].appearance.animation).toEqual(migrated.appearance.animation)
+  for (const [speed, duration] of [['instant', 0], ['fast', 120], ['normal', 200], ['slow', 350]] as const) {
+    const settings = defaults()
+    settings.appearance.animation = { enabled: true, speed }
+    settings.presets.push({ name: 'Motion', appearance: structuredClone(settings.appearance) })
+    expect(decodePreferences(settings)).toEqual(settings)
+    expect(animationDuration(settings.appearance.animation, false)).toBe(duration)
+    expect(animationDuration(settings.appearance.animation, true)).toBe(0)
+    expect(animationDuration({ enabled: false, speed }, false)).toBe(0)
+  }
+  for (const animation of [{ enabled: 'yes', speed: 'normal' }, { enabled: true, speed: 'warp' }, null]) {
+    expect(decodePreferences({ ...old, appearance: { ...old.appearance, animation } })).toBeUndefined()
+  }
+})

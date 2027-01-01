@@ -23,6 +23,8 @@ The board applies appearance variables and filters instructional overlays at ren
 
 The board owns transient selection, drag, keyboard focus and promotion choices. Orientation is a view preference within the page. Coordinates always refer to chess squares. CSS variables supply board colors, and a piece renderer can replace the default SVGs. Selection, legal targets, check and previous-move markers belong to the game display. Instructional arrows and square marks use chess coordinates. The board projects them in the current orientation, labels the marks and leaves pointer input to the squares. A separate manual overlay slot remains available for user drawings.
 
+The board derives transient visual transitions from a validated move connecting adjacent authoritative positions. Forward and reverse motion use the same move data, including castling's rook, en passant's captured pawn and promotion artwork. The current position, labels and legal targets update immediately. Reset, section changes, orientation changes and multi-ply jumps cancel visual motion. CSS transforms use square-relative percentages, so resizing does not detach artwork from the grid. Captured artwork and outgoing teaching arrows are temporary, non-interactive layers. Appearance preferences include animation enablement and speed, with reduced-motion overriding the chosen duration.
+
 ## Lessons
 
 A registry maps piece topic IDs to lesson definitions. Section-based lessons contain ordered teaching sections and independent practice exercises. Each section defines a starting FEN, expected UCI moves, one or more explanations before each move, and a conclusion. Each explanation owns its complete set of marks.

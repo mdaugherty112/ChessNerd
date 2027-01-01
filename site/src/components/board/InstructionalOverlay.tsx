@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import type { Piece, Square } from '../../chess/rules'
 import type { AnnotationAppearance } from '../../appearance'
 
@@ -31,7 +32,7 @@ type KnightGroup = { origin: Point, bend: Point, angle: number, branches: Branch
 
 // Trace the outside of the entire stem and its branches as one closed shape.
 // This produces one outline, including both arrowheads, at the T or L junction.
-function AngularArrows({ group }: { group: KnightGroup }) {
+function AngularArrows({ group, decorative }: { group: KnightGroup, decorative: boolean }) {
   const { origin, bend, angle, branches } = group
   const negative = branches.find(branch => branch.side === -1)
   const positive = branches.find(branch => branch.side === 1)
@@ -47,8 +48,8 @@ function AngularArrows({ group }: { group: KnightGroup }) {
     'H25 Z',
   ].join(' ')
   const color = branches[0].arrow.color
-  return <g className={color} data-shape="angular" data-bend={bend.join(',')}
-    data-destinations={branches.map(branch => branch.arrow.to).join(' ')}
+  return <g className={color} data-shape={decorative ? undefined : 'angular'} data-bend={decorative ? undefined : bend.join(',')}
+    data-destinations={decorative ? undefined : branches.map(branch => branch.arrow.to).join(' ')}
     transform={`translate(${origin.join(' ')}) rotate(${angle})`}>
     <path d={outline} />
     {branches.filter(branch => branch.arrow.color !== color).map(branch => {
@@ -62,11 +63,13 @@ function AngularArrows({ group }: { group: KnightGroup }) {
   </g>
 }
 
-export function InstructionalOverlay({ arrows, flipped, pieces, knightArrows = 'angular' }: {
+export function InstructionalOverlay({ arrows, flipped, pieces, knightArrows = 'angular', phase, style }: {
   arrows: InstructionalArrow[]
   flipped: boolean
   pieces: ReadonlyMap<Square, Piece>
   knightArrows?: AnnotationAppearance['knightArrows']
+  phase?: 'enter' | 'exit'
+  style?: CSSProperties
 }) {
   const groups = new Map<string, KnightGroup>()
   const straight: InstructionalArrow[] = []
@@ -90,9 +93,11 @@ export function InstructionalOverlay({ arrows, flipped, pieces, knightArrows = '
     groups.set(key, group)
   }
 
-  return <svg className="board-layer arrows" viewBox="0 0 800 800" role="img"
-    aria-label={arrows.map(a => a.color + ' arrow from ' + a.from + ' to ' + a.to).join(', ')}>
-    {Array.from(groups, ([key, group]) => <AngularArrows key={key} group={group} />)}
+  const decorative = phase === 'exit'
+  return <svg className={'board-layer ' + (decorative ? 'departing-arrows' : phase === 'enter' ? 'arrows teaching-enter' : 'arrows')}
+    viewBox="0 0 800 800" role={decorative ? undefined : 'img'} aria-hidden={decorative || undefined} style={style}
+    aria-label={decorative ? undefined : arrows.map(a => a.color + ' arrow from ' + a.from + ' to ' + a.to).join(', ')}>
+    {Array.from(groups, ([key, group]) => <AngularArrows key={key} group={group} decorative={decorative} />)}
     {straight.map(({ from, to, color }) => {
       const [x, y] = center(from, flipped)
       const [endX, endY] = center(to, flipped)
@@ -100,7 +105,7 @@ export function InstructionalOverlay({ arrows, flipped, pieces, knightArrows = '
       // Stop before occupied destinations to keep the arrowhead clear of artwork.
       const tip = Math.hypot(endX - x, endY - y) - (pieces.has(to) ? 40 : 21)
       const base = tip - 28
-      return <path key={from + to + color} className={color} data-shape="straight" transform={`translate(${x} ${y}) rotate(${angle})`}
+      return <path key={from + to + color} className={color} data-shape={decorative ? undefined : 'straight'} transform={`translate(${x} ${y}) rotate(${angle})`}
         d={`M25 -7 H${base} V-18 L${tip} 0 L${base} 18 V7 H25 Z`} />
     })}
   </svg>

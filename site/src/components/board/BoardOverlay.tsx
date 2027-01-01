@@ -5,7 +5,7 @@ export function BoardOverlay({ last, check, target }: {
   target?: 'move' | 'capture'
 }) {
   return <>
-    {last && <span className="previous-square" />}
+    <span className={last ? "last-marker previous-square" : "last-marker"} />
     {check && <span className="in-check" />}
     {target && <span className={'destination ' + target} />}
   </>

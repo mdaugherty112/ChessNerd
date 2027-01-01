@@ -10,12 +10,15 @@ export type AnnotationAppearance = {
   arrows: boolean
   knightArrows: 'angular' | 'straight'
 }
+export const animationSpeeds = { instant: 0, fast: 120, normal: 200, slow: 350 } as const
+export type AnimationAppearance = { enabled: boolean, speed: keyof typeof animationSpeeds }
 export type Appearance = {
   theme: Theme
   board: BoardAppearance
   collection: string
   labels: boolean
   annotations: AnnotationAppearance
+  animation: AnimationAppearance
 }
 export type Preset = { name: string, appearance: Appearance }
 export type Preferences = { version: 1, appearance: Appearance, presets: Preset[] }
@@ -41,6 +44,7 @@ export const defaultAppearance: Appearance = {
   collection: 'classic',
   labels: false,
   annotations: { lastMove: true, protection: true, attacks: true, arrows: true, knightArrows: 'angular' },
+  animation: { enabled: true, speed: 'normal' },
 }
 
 export const preferenceKey = 'chessnerd.preferences'
@@ -69,16 +73,21 @@ function isTexture(value: unknown): value is Texture {
 function decodeAppearance(value: unknown): Appearance | undefined {
   if (!object(value) || !isTheme(value.theme) || typeof value.collection !== 'string' ||
       !availableCollection(value.collection) || typeof value.labels !== 'boolean') return
-  const { board, annotations } = value
+  const { board, annotations, animation } = value
   if (!object(board) || !isHex(board.light) || !isHex(board.dark) || !isTexture(board.texture)) return
   if (!object(annotations) || typeof annotations.lastMove !== 'boolean' ||
       typeof annotations.protection !== 'boolean' || typeof annotations.attacks !== 'boolean' ||
       typeof annotations.arrows !== 'boolean' ||
       (annotations.knightArrows !== 'angular' && annotations.knightArrows !== 'straight')) return
+  // Version 1 files predating animation keep every saved selection and get the default.
+  const motion = animation === undefined ? defaultAppearance.animation : animation
+  if (!object(motion) || typeof motion.enabled !== 'boolean' || typeof motion.speed !== 'string' ||
+      !Object.hasOwn(animationSpeeds, motion.speed)) return
   return {
     theme: value.theme,
     board: { light: board.light.toLowerCase(), dark: board.dark.toLowerCase(), texture: board.texture },
     collection: value.collection, labels: value.labels,
+    animation: { enabled: motion.enabled, speed: motion.speed as AnimationAppearance['speed'] },
     annotations: {
       lastMove: annotations.lastMove, protection: annotations.protection, attacks: annotations.attacks,
       arrows: annotations.arrows, knightArrows: annotations.knightArrows,

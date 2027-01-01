@@ -83,6 +83,7 @@ test('promotion can be cancelled or completed as an underpromotion', async ({ pa
   await expect(knight.locator('.piece-id')).toHaveText('N')
   const chosenAsset = await knight.locator('img').getAttribute('src')
   await knight.click()
+  await expect(page.locator('.piece-moving')).toHaveCount(0)
   await expect(square(page, 'a8').locator('img')).toHaveAttribute('src', chosenAsset!)
   await expect(square(page, 'a8')).toBeFocused()
   await expect(square(page, 'a8')).toHaveAccessibleName(/White knight/)

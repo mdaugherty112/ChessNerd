@@ -1,16 +1,20 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { Icon, Piece } from '../Artwork'
 import { Chessboard } from '../components/board/Chessboard'
 import { MoveHistory } from '../components/MoveHistory'
 import { PlaybackControls } from '../components/PlaybackControls'
 import { advance, attempt, begin, jump, learnView, nextExercise, previous, practiceView, type Lesson } from '../lessons/lesson'
 import type { Appearance } from '../appearance'
+import { useAnimationDuration } from '../useAnimationDuration'
 import './lesson.css'
 
 export function LessonPage({ lesson, portrait, appearance }: { lesson: Lesson, portrait: string, appearance: Appearance }) {
   const [state, setState] = useState(() => begin(lesson, 'learn'))
   const playArea = useRef<HTMLDivElement>(null)
   const [flipped, setFlipped] = useState(false)
+  const [resetCount, setResetCount] = useState(0)
+  const duration = useAnimationDuration(appearance.animation)
+  const guideCopy = useRef<HTMLDivElement>(null)
   const { moves, cursor, position } = state.session
   const last = moves[cursor - 1]
   const learn = state.mode === 'learn' ? learnView(lesson, state) : undefined
@@ -20,12 +24,29 @@ export function LessonPage({ lesson, portrait, appearance }: { lesson: Lesson, p
   const complete = view.complete
   const locked = practice && (practice.solved || complete)
   const onSeek = state.mode === 'learn' ? (ply: number) => setState(jump(state, ply)) : undefined
-  const reset = () => setState(begin(lesson, state.mode))
+  const reset = () => {
+    setResetCount(count => count + 1)
+    setState(begin(lesson, state.mode))
+  }
   const move = (uci: string) => setState(current => attempt(lesson, current, uci))
   const diagram = learn?.frame?.diagram
   const annotations = state.mode === 'practice' && state.hint ? practice?.annotations : learn?.frame?.annotations
 
-  return <article className="lesson">
+  const scope = state.mode + ':' + (state.mode === 'learn' ? state.section : state.exercise) + ':' + resetCount
+  const copyKey = JSON.stringify([scope, cursor, learn?.frame?.title, learn?.frame?.text, last?.san,
+    state.mode === 'practice' && [practice?.objective, practice?.success, state.feedback, state.hint]])
+  const previousCopy = useRef(copyKey)
+  useLayoutEffect(() => {
+    const changed = previousCopy.current !== copyKey
+    previousCopy.current = copyKey
+    if (!changed || !duration || !guideCopy.current) return
+    const animation = guideCopy.current.animate([{ opacity: .65 }, { opacity: 1 }], {
+      duration: Math.min(duration, 180), easing: 'ease-out',
+    })
+    return () => animation.cancel()
+  }, [copyKey, duration])
+
+  return <article className="lesson" style={{ '--lesson-duration': duration + 'ms' } as CSSProperties}>
     <div className="lesson-heading">
       <span className="portrait"><Piece id={portrait} /></span>
       <h1>{lesson.title}</h1>
@@ -35,7 +56,7 @@ export function LessonPage({ lesson, portrait, appearance }: { lesson: Lesson, p
     </div>
     <div className="workspace">
       <div className="play-area" ref={playArea}>
-        <Chessboard appearance={appearance} position={diagram ?? position} last={diagram ? undefined : last} flipped={flipped} instructional={annotations}
+        <Chessboard appearance={appearance} position={diagram ?? position} last={diagram ? undefined : last} flipped={flipped} instructional={annotations} motionScope={scope}
           onMove={diagram || locked ? undefined : move}
           onIllegalMove={state.mode === 'practice' && !locked ? () => setState(current =>
             current.mode === 'practice' ? { ...current, feedback: 'illegal' } : current) : undefined} />
@@ -55,29 +76,33 @@ export function LessonPage({ lesson, portrait, appearance }: { lesson: Lesson, p
               {deviation !== undefined ? 'Free play' : practice ? 'Practice' : 'Learn'}
               {deviation === undefined && <span>{view.progress} / {view.total} {view.unit}</span>}
             </div>
-            {deviation === undefined &&
-              <progress aria-label={view.label} value={view.progress} max={view.total} />}
-            {learn?.sectionTitle && <p className="section-title">{learn.sectionTitle}</p>}
-            {deviation !== undefined && <>
-              <h2>Explore the position</h2>
-              <p>You played {last.san}. Continue playing both sides, or return to the example.</p>
-            </>}
-            {learn?.frame && <>
-              <h2>{learn.frame.title}</h2>
-              <p>{learn.frame.text}</p>
-            </>}
-            {state.mode === 'practice' && practice && <>
-              {state.feedback === 'correct' &&
-                <p className="correct">Correct! You played {last.san}.</p>}
-              <h2>{complete ? 'Practice complete' : practice.objective}</h2>
-              {practice.success && <p>{practice.success}</p>}
-              {complete && <p>{'exercises' in lesson ? 'You completed every exercise.' : 'You completed every move.'} Play again or review the lesson.</p>}
-              {state.feedback === 'illegal' &&
-                <p className="retry">That move is illegal. Select a piece and try a marked destination.</p>}
-              {state.feedback === 'unexpected' &&
-                <p className="retry">That’s a legal move, but it misses the goal. Try again.</p>}
-              {state.hint && <p className="hint">{practice.hint}</p>}
-            </>}
+            {deviation === undefined && <div className="progress-track">
+              <progress aria-label={view.label} value={view.progress} max={view.total} />
+              <span aria-hidden="true" style={{ transform: 'scaleX(' + view.progress / view.total + ')' }} />
+            </div>}
+            <div className="guide-copy" ref={guideCopy}>
+              {learn?.sectionTitle && <p className="section-title">{learn.sectionTitle}</p>}
+              {deviation !== undefined && <>
+                <h2>Explore the position</h2>
+                <p>You played {last.san}. Continue playing both sides, or return to the example.</p>
+              </>}
+              {learn?.frame && <>
+                <h2>{learn.frame.title}</h2>
+                <p>{learn.frame.text}</p>
+              </>}
+              {state.mode === 'practice' && practice && <>
+                {state.feedback === 'correct' &&
+                  <p className="correct">Correct! You played {last.san}.</p>}
+                <h2>{complete ? 'Practice complete' : practice.objective}</h2>
+                {practice.success && <p>{practice.success}</p>}
+                {complete && <p>{'exercises' in lesson ? 'You completed every exercise.' : 'You completed every move.'} Play again or review the lesson.</p>}
+                {state.feedback === 'illegal' &&
+                  <p className="retry">That move is illegal. Select a piece and try a marked destination.</p>}
+                {state.feedback === 'unexpected' &&
+                  <p className="retry">That’s a legal move, but it misses the goal. Try again.</p>}
+                {state.hint && <p className="hint">{practice.hint}</p>}
+              </>}
+            </div>
           </div>
           {state.mode === 'learn' && learn && (deviation !== undefined
             ? <button className="action" onClick={() => setState(jump(state, deviation))}>Return to example</button>
