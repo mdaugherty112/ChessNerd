@@ -29,6 +29,14 @@ export const outcomes = { id: 'game-outcomes', title: 'Check and Game Outcomes',
   { id: 'draws', title: 'Other Draw Conditions', summary: 'Distinguish claimable and automatic draws.' },
 ] }
 
+export const notation = { id: 'notation', title: 'Notation & Symbols', children: [
+  { id: 'algebraic', title: 'Algebraic Notation', summary: 'Read and execute standard algebraic notation.' },
+  { id: 'move-symbols', title: 'Move Evaluation Symbols', summary: 'Explore curated examples of move classifications.' },
+  { id: 'position-evaluation', title: 'Position Evaluation' },
+  { id: 'move-history', title: 'Reading Move History' },
+  { id: 'analysis', title: 'Understanding Engine Analysis' },
+] }
+
 export const library: Topic[] = [
   {
     id: 'fundamentals', title: 'Chess Fundamentals',
@@ -38,16 +46,7 @@ export const library: Topic[] = [
       { id: 'captures', title: 'Capturing Pieces' },
       specialMoves,
       outcomes,
-      {
-        id: 'notation', title: 'Notation & Symbols',
-        children: [
-          { id: 'algebraic', title: 'Algebraic Notation' },
-          { id: 'move-symbols', title: 'Move Evaluation Symbols' },
-          { id: 'position-evaluation', title: 'Position Evaluation' },
-          { id: 'move-history', title: 'Reading Move History' },
-          { id: 'analysis', title: 'Understanding Engine Analysis' },
-        ],
-      },
+      notation,
     ],
   },
   {
