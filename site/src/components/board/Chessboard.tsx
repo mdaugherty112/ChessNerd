@@ -5,7 +5,7 @@ import type { InstructionalDiagram } from '../../chess/diagram'
 import { ChessPiece, names } from './ChessPiece'
 import { PromotionDialog } from './PromotionDialog'
 import { BoardOverlay } from './BoardOverlay'
-import type { Annotations } from './InstructionalOverlay'
+import type { Annotations, ArrowColor, SquareMark } from './InstructionalOverlay'
 import { AnimatedInstructionalOverlay } from './AnimatedInstructionalOverlay'
 import { useBoardMotion, type DragCommit } from './useBoardMotion'
 import { useAnimationDuration } from '../../useAnimationDuration'
@@ -48,7 +48,7 @@ export function Chessboard({ position, last, flipped, onMove, onIllegalMove, ins
   const game = 'fen' in position ? position : undefined
   const targets = game?.legal.filter(move => move.from === selected) ?? []
   const annotationStyle = appearance.annotations
-  const visibleColor = (color: 'green' | 'red') => color === 'green' ? annotationStyle.protection : annotationStyle.attacks
+  const visibleColor = (color: ArrowColor | SquareMark) => color === 'green' || color === 'blue' ? annotationStyle.protection : annotationStyle.attacks
   const arrows = annotationStyle.arrows ? instructional?.arrows?.filter(arrow => visibleColor(arrow.color)) ?? [] : []
   const boardStyle = {
     '--light-square': appearance.board.light,
@@ -147,7 +147,7 @@ export function Chessboard({ position, last, flipped, onMove, onIllegalMove, ins
         const highlight = mark && visibleColor(mark) ? mark : undefined
         const label = [
           square, piece ? (piece.color === 'w' ? 'White ' : 'Black ') + names[piece.type] : 'empty',
-          recent && 'last move', check && 'in check', highlight && 'highlighted ' + highlight,
+          recent && 'last move', check && 'in check', highlight && (highlight === 'occupied' ? 'occupied by friendly piece' : 'highlighted ' + highlight),
           target && (target.capture ? 'legal capture' : 'legal destination'),
         ].filter(Boolean).join(', ')
         const classes = ['square', (row + column) % 2 && 'dark', movable && 'movable',
@@ -175,7 +175,7 @@ export function Chessboard({ position, last, flipped, onMove, onIllegalMove, ins
             if (next) focusSquare(next)
           }}>
           <BoardOverlay key={markerScope} last={recent && annotationStyle.lastMove} check={check} target={target && (target.capture ? 'capture' : 'move')} />
-          {(['green', 'red'] as const).map(color => <span key={markerScope + color}
+          {(['green', 'red', 'occupied'] as const).map(color => <span key={markerScope + color}
             className={'teaching-square ' + color + (highlight === color ? ' highlight' : '')} />)}
           {piece && <span key={movement || restored ? motion?.id : 'piece'}
             className={['piece-slot', movement && 'piece-moving', restored && 'piece-restored'].filter(Boolean).join(' ')}

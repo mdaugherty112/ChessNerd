@@ -234,7 +234,7 @@ export function AppearanceSettings({ preferences, onSave, onClose, onResetLearni
                   onChange={() => changeAppearance({ annotations: { ...appearance.annotations, knightArrows: style } })} />{style}
               </label>)}
             </fieldset>
-            <p className="appearance-note">Angular arrows illustrate the L shape. Knights jump directly to their destinations. Check, legal-move indicators and manual marks are independent of teaching overlays.</p>
+            <p className="appearance-note">The blue rook track in castling follows the green movement preference. Angular arrows illustrate the L shape. Knights jump directly to their destinations. Check, legal-move indicators and manual marks are independent of teaching overlays.</p>
           </>}
           {tab === 'Animation' && <>
             <div className="motion-heading">

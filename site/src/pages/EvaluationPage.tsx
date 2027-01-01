@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { moveMarks } from '../lessons/examples'
 import { classifications } from '../lessons/expansion/evaluation'
 import { EvaluationIcon } from '../components/EvaluationIcon'
 import { Chessboard } from '../components/board/Chessboard'
@@ -80,7 +81,7 @@ export function EvaluationPage({ appearance, progress, onProgress }: {
       <div className="play-area">
         <Chessboard appearance={appearance} position={session.position} last={last} flipped={flipped}
           motionScope={'evaluation:' + scope} onMove={done ? undefined : uci => { if (uci === line[session.cursor]) advance() }}
-          instructional={nextMove ? { arrows: [{ from: nextMove.from, to: nextMove.to, color }], squares: { [nextMove.to]: color } } : undefined}
+          instructional={nextMove ? moveMarks(session.position, nextMove, color) : undefined}
           manual={marker && <span className="evaluation-badge" style={{ left: (marker.column + .77) * 12.5 + '%', top: marker.row * 12.5 + '%' }}><EvaluationIcon classification={classification} /></span>} />
         <PlaybackControls cursor={session.cursor} count={session.moves.length} onSeek={cursor => setSession(seek(session, cursor))}
           onReset={() => load(category, exampleIndex)} onFlip={() => setFlipped(value => !value)} />

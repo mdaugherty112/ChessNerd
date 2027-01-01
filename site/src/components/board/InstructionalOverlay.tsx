@@ -2,10 +2,11 @@ import type { CSSProperties } from 'react'
 import type { Piece, Square } from '../../chess/rules'
 import type { AnnotationAppearance } from '../../appearance'
 
-type Color = 'green' | 'red'
-export type InstructionalArrow = { from: Square, to: Square, color: Color, shape?: 'knight' }
+export type SquareMark = 'green' | 'red' | 'occupied'
+export type ArrowColor = 'green' | 'red' | 'blue'
+export type InstructionalArrow = { from: Square, to: Square, color: ArrowColor, shape?: 'knight', offset?: number }
 export type Annotations = {
-  squares?: Partial<Record<Square, Color>>
+  squares?: Partial<Record<Square, SquareMark>>
   arrows?: InstructionalArrow[]
 }
 
@@ -98,14 +99,24 @@ export function InstructionalOverlay({ arrows, flipped, pieces, knightArrows = '
     viewBox="0 0 800 800" role={decorative ? undefined : 'img'} aria-hidden={decorative || undefined} style={style}
     aria-label={decorative ? undefined : arrows.map(a => a.color + ' arrow from ' + a.from + ' to ' + a.to).join(', ')}>
     {Array.from(groups, ([key, group]) => <AngularArrows key={key} group={group} decorative={decorative} />)}
-    {straight.map(({ from, to, color }) => {
+    {straight.map(({ from, to, color, offset = 0 }) => {
       const [x, y] = center(from, flipped)
       const [endX, endY] = center(to, flipped)
-      const angle = Math.atan2(endY - y, endX - x) * 180 / Math.PI
+      const dx = endX - x
+      const dy = endY - y
+      const distance = Math.hypot(dx, dy)
+      const angle = Math.atan2(dy, dx) * 180 / Math.PI
+      // Positive offsets point down for horizontal tracks (right for vertical
+      // tracks), independent of move direction or board orientation. Clamp the
+      // centerline so the 18-unit arrowhead stays inside an edge square.
+      const side = dx < 0 || (dx === 0 && dy > 0) ? -1 : 1
+      const shift = Math.max(-28, Math.min(28, offset)) * side
+      const offsetX = x - dy / distance * shift
+      const offsetY = y + dx / distance * shift
       // Stop before occupied destinations to keep the arrowhead clear of artwork.
       const tip = Math.hypot(endX - x, endY - y) - (pieces.has(to) ? 40 : 21)
       const base = tip - 28
-      return <path key={from + to + color} className={color} data-shape={decorative ? undefined : 'straight'} transform={`translate(${x} ${y}) rotate(${angle})`}
+      return <path key={from + to + color + offset} className={color} data-shape={decorative ? undefined : 'straight'} data-offset={decorative ? undefined : offset} transform={`translate(${offsetX} ${offsetY}) rotate(${angle})`}
         d={`M25 -7 H${base} V-18 L${tip} 0 L${base} 18 V7 H25 Z`} />
     })}
   </svg>

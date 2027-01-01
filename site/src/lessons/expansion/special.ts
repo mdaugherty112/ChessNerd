@@ -11,8 +11,8 @@ const lost = '4k3/8/8/8/8/8/8/R3K2R w - - 0 1'
 export const castling: SectionLesson = {
   title: 'Castling',
   sections: [
-    section('Kingside castling', castle, 'e1g1', 'Move the king two squares toward the h-file rook. The rook crosses to f1 in the same move. Both pieces must retain castling rights.', 'White has castled kingside.', { arrows: [{ from: 'e1', to: 'g1', color: 'green' }, { from: 'h1', to: 'f1', color: 'green' }] }),
-    section('Queenside castling', castle, 'e1c1', 'The king travels two squares toward the a-file rook, which lands on d1. All squares between them must be clear.', 'White has castled queenside.', { arrows: [{ from: 'e1', to: 'c1', color: 'green' }, { from: 'a1', to: 'd1', color: 'green' }] }),
+    section('Kingside castling', castle, 'e1g1', 'Move the king two squares toward the h-file rook. The rook crosses to f1 in the same move. Both pieces must retain castling rights.', 'White has castled kingside.'),
+    section('Queenside castling', castle, 'e1c1', 'The king travels two squares toward the a-file rook, which lands on d1. All squares between them must be clear.', 'White has castled queenside.'),
     { title: 'Castling rights', startingFen: '1k6/8/8/8/8/8/8/R3K2R w KQ - 0 1', steps: [
       { uci: 'h1h2', explanations: [{ title: 'Moving a rook', text: 'Both white rights are initially available. Moving the h1 rook permanently forfeits kingside castling.' }] },
       { uci: 'b8b7', explanations: [{ title: 'Black replies', text: 'Black makes an ordinary king move.' }] },
@@ -27,6 +27,8 @@ export const castling: SectionLesson = {
     section('Attacked crossing square', through, 'e1c1', 'The king cannot cross f1 because it is attacked. Queenside castling is legal here.', 'The king crosses d1 to c1 safely.', marks('f8','f1','red')),
     section('Attacked destination', into, 'e1c1', 'The rook attacks g1, so kingside castling is forbidden. Queenside remains available.', 'The safe side is queenside.', marks('g8','g1','red')),
     section('Attacked rook', rookAttacked, 'e1g1', 'The h1 rook is attacked, but e1, f1 and g1 are safe. An attacked rook does not itself prevent castling.', 'Castling remains legal.', marks('h8','h1','red')),
+    section('Black castles kingside', castle.replace(' w ', ' b '), 'e8g8', 'Black moves the king to g8 (green) and the rook to f8 (blue). Both pieces move in one turn.', 'Black has castled kingside.'),
+    section('Black castles queenside', castle.replace(' w ', ' b '), 'e8c8', 'Black moves the king to c8 (green) and the rook to d8 (blue).', 'Black has castled queenside.'),
   ],
   exercises: [
     exercise(castle, 'Castle kingside.', ['e1g1'], 'Move the king to g1.', 'The rook moves automatically.'),
@@ -37,6 +39,8 @@ export const castling: SectionLesson = {
     question(through, 'Which side is safe for castling?', ['Kingside', 'Queenside'], 'Queenside', 'The f1 crossing square is attacked.'),
     question(into, 'Why is O-O prohibited?', ['g1 is attacked', 'The king is on the wrong rank'], 'g1 is attacked', 'The destination must be safe.'),
     exercise(rookAttacked, 'Castle even though your rook is attacked.', ['e1g1'], 'The king’s route is safe.', 'An attack on the rook alone does not forbid castling.'),
+    exercise(castle.replace(' w ', ' b '), 'Castle kingside as Black.', ['e8g8'], 'Move the king to g8.', 'Black castles kingside.'),
+    exercise(castle.replace(' w ', ' b '), 'Castle queenside as Black.', ['e8c8'], 'Move the king to c8.', 'Black castles queenside.'),
   ],
 }
 

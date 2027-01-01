@@ -1,5 +1,5 @@
 import type { SectionLesson } from '../lesson'
-import { section, exercise, question, marks } from '../examples'
+import { section, exercise, question, marks, moveMarks } from '../examples'
 import { positionFromFen, startingPosition } from '../../chess/rules'
 
 const knights = '7k/8/8/8/8/8/8/1N3N1K w - - 0 1'
@@ -12,9 +12,10 @@ const check = '7k/8/8/8/8/8/8/R6K w - - 0 1'
 const capturePiece = '7k/8/8/3p4/8/8/8/3R3K w - - 0 1'
 
 function identify(fen: string, uci: string, choices: string[]) {
-  const move = positionFromFen(fen).legal.find(move => move.uci === uci)!
+  const position = positionFromFen(fen)
+  const move = position.legal.find(move => move.uci === uci)!
   return { ...question(fen, 'What is the SAN for ' + move.from + ' to ' + move.to + (move.promotion ? ' promoting to ' + move.promotion.toUpperCase() : '') + '?',
-    choices, move.san, 'The legal move is recorded as ' + move.san + '.'), annotations: marks(move.from, move.to, move.capture ? 'red' : 'green') }
+    choices, move.san, 'The legal move is recorded as ' + move.san + '.'), annotations: moveMarks(position, move, move.capture ? 'red' : 'green') }
 }
 export const algebraic: SectionLesson = {
   title: 'Algebraic Notation',
