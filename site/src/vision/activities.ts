@@ -22,6 +22,10 @@ export const activities = [
   { id: 'vision-mental', title: 'Mental Move Visualization', summary: 'Follow short written sequences and imagine the resulting position.',
     variants: ['Knight sequence','Bishop sequence','Rook sequence'] },
 ] as const
+export const memoryTopic = {
+  id: 'vision-memory', title: 'Position Memory & Reconstruction',
+  summary: 'Memorize a position, rebuild it from memory and compare every piece.',
+}
 export type Activity = typeof activities[number]
 type Board = Position | InstructionalDiagram
 export type VisionQuestion = {

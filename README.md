@@ -14,7 +14,7 @@ Use the board’s right mouse button to highlight a square or drag an arrow. Cho
 
 The Chess Glossary contains searchable terms, related definitions and interactive examples. Select a linked term in a lesson to explore its explanation and return to the same lesson frame.
 
-Open Flashcards & Quizzes to study terminology through recall, definitions, visual recognition and move application. Review difficult and due terms from the local mastery record. Board Vision & Visualization offers six exercise activities including a shortest-route Knight Pathfinder. Tactics & Patterns contains ten Learn and Practice lessons with direct section navigation. Terminology and Board Vision progress each have their own confirmed reset controls.
+Open Flashcards & Quizzes to study terminology through recall, definitions, visual recognition and move application. Review difficult and due terms from the local mastery record. Board Vision & Visualization offers seven activities, including a shortest-route Knight Pathfinder and Position Memory & Reconstruction. Memorize a random or curated position, then reconstruct it from a twelve-piece palette and compare the result. Tactics & Patterns contains ten Learn and Practice lessons with direct section navigation. Terminology and Board Vision progress each have their own confirmed reset controls.
 
 ## Local development
 
