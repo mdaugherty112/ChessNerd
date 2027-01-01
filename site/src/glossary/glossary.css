@@ -1,0 +1,28 @@
+
+.glossary h1, .training-page h1 { margin: 14px 0 20px; }
+.training-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin: 12px 0; }
+.training-controls label { display: grid; gap: 6px; flex: 1; min-width: min(170px, 100%); }
+.training-controls :is(input,select), .annotation-controls select { color: var(--text); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 8px; max-width: 100%; }
+.training-controls button, .glossary-dialog button:not(.square):not(.term-link), .training-page button:not(.square) { border: 1px solid var(--rule); padding: 8px 12px; }
+.training-page .chessboard .square, .glossary-dialog .chessboard .square { padding: 0; border: 0; }
+.training-controls button[aria-pressed=true] { background: var(--tint); color: var(--accent); }
+.glossary-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 12px; margin-top: 14px; }
+.glossary-list a { display: block; padding: 16px; color: var(--text); text-decoration: none; }
+.glossary-list a:hover { border-color: var(--accent); }
+.glossary-list h2 { margin: 0 0 5px; font-size: 20px; }
+.glossary-meta { color: var(--accent); font-size: 13px; font-weight: 650; }
+.glossary-entry p, .glossary-list p, .glossary-details p { margin: 10px 0; line-height: 1.55; color: var(--muted); }
+.glossary-details { padding: 16px; }
+.glossary-details h3 { margin: 12px 0 4px; }
+.glossary-details ul { padding-left: 20px; }
+.glossary-demo { max-width: 560px; }
+.glossary-demo .move-history { margin-top: 10px; }
+.term-link, .guide .term-link { display: inline; margin: 0; padding: 0; min-height: 0; width: auto; border: 0; border-radius: 0; color: var(--accent); background: transparent; text-decoration: underline dotted; text-underline-offset: 3px; font: inherit; }
+.glossary-dialog { width: min(920px, calc(100% - 24px)); max-height: 90dvh; overflow: auto; padding: clamp(14px, 3vw, 26px); }
+.glossary-dialog-heading { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.glossary-dialog p { line-height: 1.5; }
+
+.glossary-entry a, .glossary-details a, .training-feedback a { text-decoration: underline; text-underline-offset: 3px; }
+.glossary-entry > h2 { margin-top: 14px; }
+.glossary-dialog-heading h2 { margin: 0; }
+.glossary-dialog-heading { flex-wrap: wrap; }

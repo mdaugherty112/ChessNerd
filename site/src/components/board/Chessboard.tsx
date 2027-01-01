@@ -6,6 +6,8 @@ import { ChessPiece, names } from './ChessPiece'
 import { PromotionDialog } from './PromotionDialog'
 import { BoardOverlay } from './BoardOverlay'
 import type { Annotations, ArrowColor, SquareMark } from './InstructionalOverlay'
+import { ManualAnnotationControls, useManualAnnotations } from './manualAnnotations'
+import { InstructionalOverlay } from './InstructionalOverlay'
 import { AnimatedInstructionalOverlay } from './AnimatedInstructionalOverlay'
 import { useBoardMotion, type DragCommit } from './useBoardMotion'
 import { useAnimationDuration } from '../../useAnimationDuration'
@@ -23,6 +25,10 @@ type Props = {
   onIllegalMove?: () => void
   instructional?: Annotations
   manual?: ReactNode
+  allowAnnotations?: boolean
+  showCoordinates?: boolean
+  onSquareSelect?: (square: Square) => void
+  selectedSquares?: readonly Square[]
   renderPiece?: (piece: Piece) => ReactNode
 }
 
@@ -30,6 +36,7 @@ type Press = { id: number, from: Square, x: number, y: number }
 type Drag = { from: Square, x: number, y: number }
 
 export function Chessboard({ position, last, flipped, onMove, onIllegalMove, instructional, manual,
+  allowAnnotations = true, showCoordinates = true, onSquareSelect, selectedSquares = [],
   appearance = defaultAppearance, label = 'Chessboard', motionScope = '',
   renderPiece = piece => <ChessPiece piece={piece} collection={appearance.collection} labels={appearance.labels} /> }: Props) {
   const [selected, select] = useState<Square>()
@@ -40,13 +47,14 @@ export function Chessboard({ position, last, flipped, onMove, onIllegalMove, ins
   const dragged = useRef(false)
   const board = useRef<HTMLDivElement>(null)
   const dragCommit = useRef<DragCommit | undefined>(undefined)
+  const annotations = useManualAnnotations(position, motionScope, flipped, allowAnnotations)
   const duration = useAnimationDuration(appearance.animation)
   const motion = useBoardMotion({ position, flipped, scope: motionScope, duration }, dragCommit)
   const moving = !!motion?.movements.length
   const teachingDuration = Math.min(duration, 110)
   const markerScope = motionScope + ':' + flipped
   const game = 'fen' in position ? position : undefined
-  const targets = game?.legal.filter(move => move.from === selected) ?? []
+  const targets = annotations.active || onSquareSelect ? [] : game?.legal.filter(move => move.from === selected) ?? []
   const annotationStyle = appearance.annotations
   const visibleColor = (color: ArrowColor | SquareMark) => color === 'green' || color === 'blue' ? annotationStyle.protection : annotationStyle.attacks
   const arrows = annotationStyle.arrows ? instructional?.arrows?.filter(arrow => visibleColor(arrow.color)) ?? [] : []
@@ -68,6 +76,8 @@ export function Chessboard({ position, last, flipped, onMove, onIllegalMove, ins
     select(undefined)
     promote(undefined)
   }, [position, flipped])
+
+  useEffect(() => { if (annotations.active) { select(undefined); cancelDrag() } }, [annotations.active])
 
   function focusSquare(square: Square) {
     board.current?.querySelector<HTMLButtonElement>('[data-square="' + square + '"]')?.focus({ preventScroll: true })
@@ -93,7 +103,8 @@ export function Chessboard({ position, last, flipped, onMove, onIllegalMove, ins
   }
 
   function begin(event: PointerEvent<HTMLButtonElement>, from: Square, movable: boolean) {
-    if (!event.isPrimary || event.button !== 0) return
+    if (annotations.begin(event, from)) { cancelDrag(); select(undefined); return }
+    if (annotations.active || onSquareSelect || !event.isPrimary || event.button !== 0) return
     dragged.current = false
     if (!movable) return
     press.current = { id: event.pointerId, from, x: event.clientX, y: event.clientY }
@@ -111,6 +122,7 @@ export function Chessboard({ position, last, flipped, onMove, onIllegalMove, ins
   }
 
   function release(event: PointerEvent) {
+    if (annotations.release(event, board.current)) return
     const start = press.current
     if (!start || start.id !== event.pointerId) return
     cancelDrag()
@@ -124,8 +136,9 @@ export function Chessboard({ position, last, flipped, onMove, onIllegalMove, ins
   return <>
     <div ref={board} className="chessboard" role="group" aria-label={label}
       data-texture={appearance.board.texture} data-motion={moving ? 'moving' : 'settled'} style={boardStyle}
-      onPointerMove={movePointer} onPointerUp={release} onPointerCancel={cancelDrag}
-      onLostPointerCapture={cancelDrag}>
+      onPointerMove={movePointer} onPointerUp={release} onPointerCancel={() => { cancelDrag(); annotations.cancel() }}
+      onLostPointerCapture={() => { cancelDrag(); annotations.cancel() }}
+      onContextMenu={event => { if (allowAnnotations) event.preventDefault() }}>
       {Array.from({ length: 64 }, (_, index) => {
         const row = Math.floor(index / 8)
         const column = index % 8
@@ -139,7 +152,7 @@ export function Chessboard({ position, last, flipped, onMove, onIllegalMove, ins
           '--move-y': (origin.row - row) * 100 + '%',
         } as CSSProperties
         const promotes = movement && movement.before.type !== movement.after.type
-        const movable = !!onMove && !!game && piece?.color === game.turn && game.legal.length > 0
+        const movable = !annotations.active && !onSquareSelect && !!onMove && !!game && piece?.color === game.turn && game.legal.length > 0
         const target = targets.find(move => move.to === square)
         const recent = !!game && (last?.from === square || last?.to === square)
         const check = !!game?.check && piece?.type === 'k' && piece.color === game.turn
@@ -149,15 +162,18 @@ export function Chessboard({ position, last, flipped, onMove, onIllegalMove, ins
           square, piece ? (piece.color === 'w' ? 'White ' : 'Black ') + names[piece.type] : 'empty',
           recent && 'last move', check && 'in check', highlight && (highlight === 'occupied' ? 'occupied by friendly piece' : 'highlighted ' + highlight),
           highlight && instructional?.squareLabels?.[square],
+          annotations.highlights[square] && 'manual ' + annotations.highlights[square] + ' highlight',
           target && (target.capture ? 'legal capture' : 'legal destination'),
         ].filter(Boolean).join(', ')
         const classes = ['square', (row + column) % 2 && 'dark', movable && 'movable',
           target && 'target', drag?.from === square && 'dragging'].filter(Boolean).join(' ')
         return <button key={square} data-square={square} className={classes}
-          aria-label={label} aria-pressed={selected === square}
+          aria-label={label} aria-pressed={selected === square || annotations.origin === square || selectedSquares.includes(square)}
           tabIndex={focus === square ? 0 : -1} onFocus={() => setFocus(square)}
           onPointerDown={event => begin(event, square, movable)}
           onClick={event => {
+            if (annotations.active) { annotations.select(square); return }
+            if (onSquareSelect) { onSquareSelect(square); return }
             // Pointer capture also sends a click to the source after a drag.
             if (event.detail && dragged.current) return
             if (movable) select(selected === square ? undefined : square)
@@ -165,7 +181,7 @@ export function Chessboard({ position, last, flipped, onMove, onIllegalMove, ins
             else if (game && piece) onIllegalMove?.()
           }}
           onKeyDown={event => {
-            if (event.key === 'Escape') { select(undefined); cancelDrag(); return }
+            if (event.key === 'Escape') { select(undefined); cancelDrag(); annotations.exit(); return }
             const offsets: Record<string, number[]> = {
               ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0],
             }
@@ -186,8 +202,8 @@ export function Chessboard({ position, last, flipped, onMove, onIllegalMove, ins
               <span className="promotion-finish">{renderPiece(piece)}</span>
             </> : renderPiece(piece)}
           </span>}
-          {column === 0 && <span className="rank">{square[1]}</span>}
-          {row === 7 && <span className="file">{square[0]}</span>}
+          {showCoordinates && column === 0 && <span className="rank">{square[1]}</span>}
+          {showCoordinates && row === 7 && <span className="file">{square[0]}</span>}
         </button>
       })}
       <AnimatedInstructionalOverlay arrows={arrows} flipped={flipped} pieces={position.pieces}
@@ -199,11 +215,20 @@ export function Chessboard({ position, last, flipped, onMove, onIllegalMove, ins
         }}>
         {renderPiece(motion.captured.piece)}
       </div>}
+      <div className="manual-highlights board-layer" aria-hidden="true">
+        {Object.entries(annotations.highlights).map(([square, color]) => {
+          const { row, column } = squareCoordinates(square as Square, flipped)
+          return <span key={square} className={'manual-highlight ' + color} style={{ left: column * 12.5 + '%', top: row * 12.5 + '%' }} />
+        })}
+      </div>
+      {!!annotations.arrows.length && <InstructionalOverlay manual arrows={annotations.arrows} pieces={position.pieces}
+        flipped={flipped} knightArrows={annotationStyle.knightArrows} />}
       {manual && <div className="board-layer">{manual}</div>}
       {drag && <div className="drag-piece" style={{ left: drag.x, top: drag.y }}>
         {renderPiece(position.pieces.get(drag.from)!)}
       </div>}
     </div>
+    {allowAnnotations && <ManualAnnotationControls controller={annotations} />}
     {promotion && <PromotionDialog choices={promotion} onChoose={move => commit(move)} renderPiece={renderPiece}
       squareColor={appearance.board.light}
       onCancel={() => { promote(undefined); focusSquare(promotion[0].from) }} />}

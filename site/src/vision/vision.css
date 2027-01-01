@@ -1,0 +1,9 @@
+
+.vision-page > p { color: var(--muted); margin: 10px 0; }
+.training-controls .training-check { display: flex; align-items: center; flex: none; min-width: 0; }
+.vision-stats { margin: 22px 0; }
+.vision-stats p { margin: 8px 0; }
+.vision-heatmap { width: min(100%, 360px); display: grid; grid-template-columns: repeat(8, minmax(0,1fr)); gap: 2px; margin-top: 10px; }
+.vision-heatmap span { min-width: 0; aspect-ratio: 1; font-size: clamp(9px,2.6vw,13px); text-align: center; align-content: center; border: 1px solid var(--rule); border-radius: 3px; }
+.vision-page nav a { padding: 6px; border-radius: 5px; }
+.vision-page nav a[aria-current=page] { background: var(--tint); }

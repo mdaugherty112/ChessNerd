@@ -21,8 +21,16 @@ export function useBoardMotion(frame: BoardFrame, dragCommit: RefObject<DragComm
     dragCommit.current = undefined
     setActive(undefined)
     if (!duration || prior.scope !== scope || prior.flipped !== flipped ||
-        prior.duration !== duration || !('fen' in prior.position) || !('fen' in position)) return
-    const transition = moveTransition(prior.position, position)
+        prior.duration !== duration) return
+    let transition: MoveTransition | undefined
+    if ('fen' in prior.position && 'fen' in position) transition = moveTransition(prior.position, position)
+    else if ('kind' in prior.position && 'kind' in position && position.movement) {
+      const { from, to } = position.movement
+      const before = prior.position.pieces.get(from), after = position.pieces.get(to)
+      if (before && after && before.type === after.type && before.color === after.color &&
+          prior.position.pieces.size === 1 && position.pieces.size === 1)
+        transition = { movements: [{ from, to, before, after }] }
+    }
     if (!transition) return
     // A dropped piece has already followed the pointer. Animate any other
     // relocating piece (the rook when castling) and the capture as usual.

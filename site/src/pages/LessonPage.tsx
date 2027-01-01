@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { ContextualText } from '../glossary/GlossaryPage'
 import { Icon, Piece } from '../Artwork'
 import { Chessboard } from '../components/board/Chessboard'
 import { NotationReference } from '../components/NotationReference'
@@ -6,12 +7,15 @@ import { MoveHistory } from '../components/MoveHistory'
 import { PlaybackControls } from '../components/PlaybackControls'
 import { CompletionPanel } from '../components/CompletionPanel'
 import { CourseNavigation } from '../components/CourseNavigation'
+import { positionFromFen } from '../chess/rules'
+import { glossaryById } from '../glossary/data'
+import { pathFor } from '../library'
 import { withKingSafety } from '../chess/kingSafety'
 import { outcomeFacts } from '../chess/outcomes'
 import { CourseProgress } from '../components/CourseProgress'
 import { coursePosition } from '../courses'
 import { advance, answerQuestion, attempt, begin, jump, learnView, nextExercise, previous, practiceView, resetBoard,
-  retryExercise, type Lesson } from '../lessons/lesson'
+  retryExercise, selectSection, type Lesson } from '../lessons/lesson'
 import type { Appearance } from '../appearance'
 import { useAnimationDuration } from '../useAnimationDuration'
 import type { LearningProgress, ProgressUpdate } from '../learningProgress'
@@ -52,6 +56,7 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
   }
   const move = (uci: string) => setState(current => attempt(lesson, current, uci))
   const diagram = learn?.frame?.diagram
+  const comparison = useMemo(() => learn?.frame?.comparison ? positionFromFen(learn.frame.comparison.fen) : undefined, [learn?.frame?.comparison])
   const baseAnnotations = state.mode === 'practice' && (state.hint || practice?.question) ? practice?.annotations : learn?.frame?.annotations
   const showKingSafety = learn?.showKingSafety || (state.mode === 'practice' && (
     (state.hint && (practice?.kingSafety === 'hint' || practice?.kingSafety === 'both')) ||
@@ -84,6 +89,7 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
     return () => animation.cancel()
   }, [copyKey, duration])
 
+  const glossaryTerm = 'glossaryId' in lesson && lesson.glossaryId ? glossaryById.get(lesson.glossaryId) : undefined
   return <article className="lesson" style={{ '--lesson-duration': duration + 'ms' } as CSSProperties}>
     <div className="lesson-heading">
       <span className="portrait">{["pawn", "knight", "bishop", "rook", "queen", "king"].includes(portrait) ? <Piece id={portrait} /> : <Icon name="fundamentals" />}</span>
@@ -92,6 +98,15 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
         {diagram ? 'Movement diagram' : hideOutcome ? 'Assess ' + (position.turn === 'w' ? 'White' : 'Black') + '’s position' : position.status}
       </span>
     </div>
+    {'sections' in lesson && lesson.directSections && <div className="training-controls">
+      {state.mode === 'learn' && <label>Lesson section <select aria-label="Lesson section" value={state.section}
+        onChange={event => setState(selectSection(lesson, state, Number(event.target.value)))}>
+        {lesson.sections.map((section, index) => <option key={index} value={index}>{state.completedSections.includes(index) ? '✓ ' : ''}{section.title}</option>)}
+      </select></label>}
+      {state.mode === 'learn' && <button onClick={() => setState(begin(lesson, 'practice'))}>Practice exercises</button>}
+      {glossaryTerm && <a href={'#glossary-' + glossaryTerm.id} target="_blank" rel="noopener">Glossary: {glossaryTerm.name}</a>}
+      {lesson.relatedLessons?.map(id => <a key={id} href={'#' + id}>{pathFor('#' + id).at(-1)?.title}</a>)}
+    </div>}
     <div className="workspace">
       <div className="play-area" ref={playArea}>
         <Chessboard appearance={appearance} position={diagram ?? position} last={diagram ? undefined : last} flipped={flipped} instructional={annotations} motionScope={scope}
@@ -148,18 +163,22 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
                 <button className="secondary" onClick={reset}>Replay Lesson</button>
                 {state.mode === 'learn' && learn.canGoBack && <button className="secondary" onClick={() => setState(previous(lesson, state))}>Previous Step</button>}
               </CompletionPanel>}
-              {learn?.frame && !learn.complete && <>
+              {learn?.frame && (!learn.complete || ('sections' in lesson && lesson.directSections)) && <>
                 <h2>{learn.frame.title}</h2>
-                <p>{learn.frame.text}</p>
+                <p><ContextualText text={learn.frame.text} appearance={appearance} /></p>
                 {learn.frame.reference && <NotationReference reference={learn.frame.reference} appearance={appearance} />}
+                {comparison && learn.frame.comparison && <div className="tactic-comparison">
+                  <Chessboard position={comparison} appearance={appearance} flipped={flipped} instructional={learn.frame.comparison.annotations} allowAnnotations={false} label="Comparison position" />
+                  <p>{learn.frame.comparison.caption}</p>
+                </div>}
 
               </>}
               {state.mode === 'practice' && practice && <>
                 {complete ? <CompletionPanel
                   title={nextLesson ? 'Practice complete' : 'Course complete'}
                   summary={nextLesson
-                    ? `You completed ${practice.progress} of ${practice.total} exercises in ${lesson.title}. ${showKingSafety ? practice.success ?? '' : ''}`
-                    : `You completed the final ${lesson.title} lesson and all ${practice.total} exercises in ${course.course.title}.`}>
+                    ? `You completed ${practice.progress} of ${practice.total} exercises in ${lesson.title}. ${showKingSafety || ('sections' in lesson && lesson.directSections) ? practice.success ?? '' : ''}`
+                    : `You completed the final ${lesson.title} lesson and all ${practice.total} exercises in ${course.course.title}. ${'sections' in lesson && lesson.directSections ? practice.success ?? '' : ''}`}>
                   {nextLesson && <a className="action" href={'#' + nextLesson.id}>Next Lesson: {nextLesson.title} <Icon name="arrow" /></a>}
                 </CompletionPanel> : <>
                   {state.feedback === 'correct' &&
@@ -169,7 +188,7 @@ export function LessonPage({ lesson, lessonId, portrait, appearance, progress, o
                     {practice.question.choices.map(choice => <button key={choice} className="secondary"
                       onClick={() => setState(current => answerQuestion(lesson, current, choice))}>{choice}</button>)}
                   </div>}
-                  {practice.success && <p>{practice.success}</p>}
+                  {practice.success && <p><ContextualText text={practice.success} appearance={appearance} /></p>}
                   {state.feedback === 'illegal' &&
                     <p className="retry">That move is illegal. Select a piece and try a marked destination.</p>}
                   {state.feedback === 'unexpected' &&

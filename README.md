@@ -8,6 +8,14 @@ Open **Settings** to choose a board theme, custom square colors, texture, piece 
 
 Yellow marks the last move. Green shows useful moves or squares. Red shows attacks and captures. Choose **Start Practice** at the beginning or end of Learn. The Knight, Bishop, Rook, Queen and King lessons use new positions to test each concept, and an objective can have more than one correct answer. **Show Hint** reveals possible answers and **Next Exercise** opens a fresh position after a correct move. The Pawn lesson uses its original continuous practice line. A wrong attempt leaves the position unchanged. Reset clears history and restarts the current mode.
 
+## Interactive learning
+
+Use the board’s right mouse button to highlight a square or drag an arrow. Choose a color and repeat the same mark to remove it. The Annotate toolbar provides two-square arrows, highlights and clearing on touch or with the keyboard. Manual drawings remain attached to the current position when the board flips.
+
+The Chess Glossary contains searchable terms, related definitions and interactive examples. Select a linked term in a lesson to explore its explanation and return to the same lesson frame.
+
+Open Flashcards & Quizzes to study terminology through recall, definitions, visual recognition and move application. Review difficult and due terms from the local mastery record. Board Vision & Visualization offers six exercise activities including a shortest-route Knight Pathfinder. Tactics & Patterns contains ten Learn and Practice lessons with direct section navigation. Terminology and Board Vision progress each have their own confirmed reset controls.
+
 ## Local development
 
 Follow the [worktree instructions](CONTRIBUTING.md) first. Inside your feature worktree, use Node 22.21 or later in the 22.x series and npm. Run `npm ci`, then `npm run dev` and open the printed URL under `/ChessNerd/`.

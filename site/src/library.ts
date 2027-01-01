@@ -1,3 +1,6 @@
+import { activities } from './vision/activities'
+import { glossaryById } from './glossary/data'
+
 export type Topic = {
   id: string
   title: string
@@ -37,6 +40,22 @@ export const notation = { id: 'notation', title: 'Notation & Symbols', children:
   { id: 'analysis', title: 'Understanding Engine Analysis' },
 ] }
 
+export const fundamentalTactics = { id: 'fundamental-tactics', title: 'Fundamental Tactics', children: [
+  { id: 'fork', title: 'Fork', summary: 'Attack multiple targets with one piece.' },
+  { id: 'pin', title: 'Pin', summary: 'Restrict a piece along a valuable attack line.' },
+  { id: 'skewer', title: 'Skewer', summary: 'Force a front target away and expose the target behind it.' },
+  { id: 'double-attack', title: 'Double Attack', summary: 'Create two simultaneous threats.' },
+  { id: 'discovered-attack', title: 'Discovered Attack', summary: 'Reveal a hidden attack from a sliding piece.' },
+  { id: 'discovered-check', title: 'Discovered Check', summary: 'Uncover a check and create forcing threats.' },
+  { id: 'double-check', title: 'Double Check', summary: 'Check the king with two pieces at once.' },
+] }
+export const coordination = { id: 'piece-coordination', title: 'Piece Coordination', children: [
+  { id: 'battery', title: 'Battery', summary: 'Align sliding pieces to concentrate pressure.' },
+  { id: 'connected-rooks', title: 'Connected Rooks', summary: 'Connect rooks on clear ranks and files.' },
+  { id: 'bishop-pair', title: 'Bishop Pair', summary: 'Use complementary bishop coverage.' },
+] }
+export const glossaryTopic: Topic = { id: "glossary", title: "Chess Glossary", children: [{ id: 'terminology-training', title: 'Flashcards & Quizzes' }] }
+
 export const library: Topic[] = [
   {
     id: 'fundamentals', title: 'Chess Fundamentals',
@@ -58,9 +77,10 @@ export const library: Topic[] = [
     ],
   },
   { id: 'middlegame', title: 'Middlegame' },
-  { id: 'tactics', title: 'Tactics & Patterns' },
+  { id: 'tactics', title: 'Tactics & Patterns', children: [fundamentalTactics, coordination, { id: 'advanced-tactics', title: 'Advanced Tactics' }] },
   { id: 'endgames', title: 'Endgames' },
-  { id: 'vision', title: 'Board Vision' },
+  { id: 'vision', title: 'Board Vision & Visualization', children: activities.map(({ id, title, summary }) => ({ id, title, summary })) },
+  glossaryTopic,
   { id: 'practice', title: 'Practice Arena' },
 ]
 
@@ -72,6 +92,8 @@ function findPath(id: string, topics: Topic[]): Topic[] | undefined {
   }
 }
 
-export function pathFor(hash: string) {
+export function pathFor(hash: string): Topic[] {
+  const term = hash.startsWith('#glossary-') && glossaryById.get(hash.slice(10))
+  if (term) return [glossaryTopic, { id: 'glossary-' + term.id, title: term.name }]
   return findPath(hash.slice(1), library) ?? [library[0], movement]
 }

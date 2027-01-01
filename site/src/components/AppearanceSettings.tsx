@@ -144,7 +144,7 @@ export function AppearanceSettings({ preferences, onSave, onClose, onResetLearni
     <div className="appearance-layout">
       <section className="appearance-preview" data-preview-theme={appearance.theme} aria-label="Live appearance preview">
         <h3>Live preview</h3>
-        <Chessboard position={previewSession.position} last={previewSession.moves[previewSession.cursor - 1]} flipped={false} appearance={preview}
+        <Chessboard allowAnnotations={false} position={previewSession.position} last={previewSession.moves[previewSession.cursor - 1]} flipped={false} appearance={preview}
           label="Appearance preview board" instructional={samplePly === 2 ? {
             squares: { f3: 'green', e4: 'red' },
             arrows: [{ from: 'g1', to: 'f3', color: 'green', shape: 'knight' }, { from: 'd5', to: 'e4', color: 'red' }],

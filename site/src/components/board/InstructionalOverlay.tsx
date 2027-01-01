@@ -3,7 +3,7 @@ import type { Piece, Square } from '../../chess/rules'
 import type { AnnotationAppearance } from '../../appearance'
 
 export type SquareMark = 'green' | 'red' | 'occupied'
-export type ArrowColor = 'green' | 'red' | 'blue'
+export type ArrowColor = 'green' | 'red' | 'blue' | 'yellow'
 export type InstructionalArrow = { from: Square, to: Square, color: ArrowColor, shape?: 'knight', offset?: number }
 export type Annotations = {
   squares?: Partial<Record<Square, SquareMark>>
@@ -65,13 +65,14 @@ function AngularArrows({ group, decorative }: { group: KnightGroup, decorative: 
   </g>
 }
 
-export function InstructionalOverlay({ arrows, flipped, pieces, knightArrows = 'angular', phase, style }: {
+export function InstructionalOverlay({ arrows, flipped, pieces, knightArrows = 'angular', phase, style, manual = false }: {
   arrows: InstructionalArrow[]
   flipped: boolean
   pieces: ReadonlyMap<Square, Piece>
   knightArrows?: AnnotationAppearance['knightArrows']
   phase?: 'enter' | 'exit'
   style?: CSSProperties
+  manual?: boolean
 }) {
   const groups = new Map<string, KnightGroup>()
   const straight: InstructionalArrow[] = []
@@ -96,7 +97,7 @@ export function InstructionalOverlay({ arrows, flipped, pieces, knightArrows = '
   }
 
   const decorative = phase === 'exit'
-  return <svg className={'board-layer instructional-arrows ' + (decorative ? 'departing-arrows' : phase === 'enter' ? 'arrows teaching-enter' : 'arrows')}
+  return <svg className={'board-layer ' + (manual ? 'manual-arrows ' : 'instructional-arrows ') + (decorative ? 'departing-arrows' : phase === 'enter' ? 'arrows teaching-enter' : 'arrows')}
     viewBox="0 0 800 800" role={decorative ? undefined : 'img'} aria-hidden={decorative || undefined} style={style}
     aria-label={decorative ? undefined : arrows.map(a => a.color + ' arrow from ' + a.from + ' to ' + a.to).join(', ')}>
     {Array.from(groups, ([key, group]) => <AngularArrows key={key} group={group} decorative={decorative} />)}
