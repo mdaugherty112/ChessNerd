@@ -16,6 +16,7 @@ Milestones use isolated worktrees and pull requests; related milestones may shar
 8. **Special Moves (Phase 1.9, implemented)** — Learn and Practice for castling, en passant and promotion, including restrictions and underpromotion.
 9. **Check and Game Outcomes (Phase 1.10, implemented)** — Teach check, checkmate, stalemate and other draws. Explain claimable and automatic outcomes using validated study positions and history.
 10. **Chess Notation and Move Evaluation (Phase 1.11, implemented)** — SAN Learn and Practice and a Learn-only evaluation section with ten original icons and twenty curated examples. Position Evaluation, Reading Move History, and Understanding Engine Analysis remain previews.
-11. **Acceptance** — Check keyboards, screen readers, browsers, small screens, deployment and asset records across the complete experience.
+11. **Fundamentals refinement (implemented, awaiting manual acceptance)** — Separate castling tracks, consistent knight arrows, explicit playback position, six mating patterns with distinct practice, derived king-safety visualizations, structured SAN references and traditional annotation instruction in Move Evaluation.
+12. **Acceptance** — Check keyboards, screen readers, browsers, small screens, deployment and asset records across the complete experience.
 
 Opening Academy, Middlegame, Tactics & Patterns, Endgames, Board Vision and Practice Arena remain future modules. Engine grading and PGN import/export are deferred.

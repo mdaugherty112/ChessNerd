@@ -1,5 +1,6 @@
 import { play, seek, start, type Session } from '../chess/session'
 import type { InstructionalDiagram } from '../chess/diagram'
+import type { NotationReferenceData } from '../components/NotationReference'
 import type { Annotations } from '../components/board/InstructionalOverlay'
 
 export type Explanation = {
@@ -7,6 +8,7 @@ export type Explanation = {
   text: string
   annotations?: Annotations
   diagram?: InstructionalDiagram
+  reference?: NotationReferenceData
 }
 
 export type Demonstration = {
@@ -19,6 +21,7 @@ export type TeachingSection = {
   startingFen: string
   steps: Demonstration[]
   conclusion: string
+  kingSafety?: 'before' | 'after'
 }
 
 export type Exercise = {
@@ -29,6 +32,7 @@ export type Exercise = {
   hint: string
   annotations?: Annotations
   success: string
+  kingSafety?: 'hint' | 'result' | 'both'
 }
 
 // Continuous lessons retain their existing practice line and progress.
@@ -84,6 +88,7 @@ export function learnView(lesson: Lesson, state: Learn) {
   const multi = 'sections' in lesson
   return {
     deviation, frame, step, complete, sectionComplete,
+    showKingSafety: deviation === undefined && (section.kingSafety === "before" ? !sectionComplete : section.kingSafety === "after" && sectionComplete),
     sectionTitle: multi ? section.title : undefined,
     more: !!step?.explanations[explanation + 1],
     progress: multi ? index + Number(sectionComplete) : cursor,
@@ -103,7 +108,7 @@ export function practiceView(lesson: Lesson, state: Practice) {
     const solved = exercise.question ? state.feedback === "correct" : state.session.cursor > 0
     return {
       objective: exercise.objective, hint: exercise.hint, annotations: exercise.annotations,
-      question: exercise.question, acceptedMoves: exercise.acceptedMoves, success: solved ? exercise.success : undefined,
+      kingSafety: exercise.kingSafety, question: exercise.question, acceptedMoves: exercise.acceptedMoves, success: solved ? exercise.success : undefined,
       solved, complete: solved && progress === total,
       progress, total, label: 'Exercises completed', unit: 'exercises',
     }
@@ -111,7 +116,7 @@ export function practiceView(lesson: Lesson, state: Practice) {
   const step = lesson.steps[state.session.cursor]
   return {
     objective: step?.objective, hint: step?.hint, annotations: step?.explanations.at(-1)?.annotations,
-    question: undefined, acceptedMoves: step ? [step.uci] : [], success: undefined,
+    kingSafety: undefined, question: undefined, acceptedMoves: step ? [step.uci] : [], success: undefined,
     solved: false, complete: !step && progress === total,
     progress, total, label: 'Moves completed', unit: 'moves',
   }

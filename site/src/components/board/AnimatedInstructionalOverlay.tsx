@@ -27,7 +27,7 @@ export function AnimatedInstructionalOverlay({ arrows, pieces, flipped, appearan
   duration: number
   moving: boolean
 }) {
-  const key = JSON.stringify(arrows.map(arrow => [arrow.from, arrow.to, arrow.color, arrow.shape, pieces.has(arrow.to)]))
+  const key = JSON.stringify(arrows.map(arrow => [arrow.from, arrow.to, arrow.color, arrow.shape, arrow.offset, pieces.has(arrow.to)]))
   const frame: Frame = { key, arrows, pieces, flipped, knightArrows: appearance.knightArrows }
   const previous = useRef({ frame, scope, duration, appearance })
   const [transition, setTransition] = useState<Transition>()

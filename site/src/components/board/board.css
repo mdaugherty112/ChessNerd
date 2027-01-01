@@ -126,6 +126,7 @@
 .board-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .instructional-arrows { z-index: 9; opacity: .8; }
 .chessboard .green { color: var(--protection); }
+.chessboard .blue { color: #175fae; }
 .chessboard .red { color: var(--danger); }
 .teaching-square {
   inset: 0;
@@ -134,11 +135,16 @@
   box-shadow: inset 0 0 0 1px #fff, inset 0 0 0 max(4px, .85cqw) currentColor;
   transition: opacity var(--teaching-duration, 0ms) ease-out, color var(--teaching-duration, 0ms) ease-out;
 }
+.teaching-square.occupied {
+  color: #535c65;
+  background: repeating-linear-gradient(135deg, #535c6533 0 5px, transparent 5px 10px);
+  box-shadow: inset 0 0 0 1px #fff, inset 0 0 0 max(3px, .65cqw) currentColor;
+}
 .highlight {
   opacity: 1;
 }
 /* Old marks fade as the move starts. New marks become visible after arrival. */
-.chessboard[data-motion=moving] :is(.previous-square, .highlight) { opacity: 0; }
+.chessboard[data-motion=moving] :is(.previous-square, .highlight, .in-check) { opacity: 0; }
 .previous-square ~ .teaching-square { background: transparent; }
 :is(.arrows, .departing-arrows) { width: 100%; height: 100%; fill: currentColor; stroke: #ffffffcf; stroke-width: 2; stroke-linejoin: round; }
 .arrows.teaching-enter {

@@ -1,5 +1,6 @@
-import type { SectionLesson } from '../lesson'
-import { section, exercise, question, marks } from '../examples'
+import type { SectionLesson, TeachingSection } from '../lesson'
+import { section, exercise, question, marks, moveMarks } from '../examples'
+import type { NotationReferenceData } from '../../components/NotationReference'
 import { positionFromFen, startingPosition } from '../../chess/rules'
 
 const knights = '7k/8/8/8/8/8/8/1N3N1K w - - 0 1'
@@ -12,25 +13,51 @@ const check = '7k/8/8/8/8/8/8/R6K w - - 0 1'
 const capturePiece = '7k/8/8/3p4/8/8/8/3R3K w - - 0 1'
 
 function identify(fen: string, uci: string, choices: string[]) {
-  const move = positionFromFen(fen).legal.find(move => move.uci === uci)!
+  const position = positionFromFen(fen)
+  const move = position.legal.find(move => move.uci === uci)!
   return { ...question(fen, 'What is the SAN for ' + move.from + ' to ' + move.to + (move.promotion ? ' promoting to ' + move.promotion.toUpperCase() : '') + '?',
-    choices, move.san, 'The legal move is recorded as ' + move.san + '.'), annotations: marks(move.from, move.to, move.capture ? 'red' : 'green') }
+    choices, move.san, 'The legal move is recorded as ' + move.san + '.'), annotations: moveMarks(position, move, move.capture ? 'red' : 'green') }
 }
+function reference(section: TeachingSection, data: NotationReferenceData): TeachingSection {
+  const first = section.steps[0]
+  return { ...section, steps: [{ ...first, explanations: [{ ...first.explanations[0], reference: data }] }] }
+}
+
+function breakdown(notation: string, ...parts: [string, string][]) {
+  return { notation, parts: parts.map(([token, meaning]) => ({ token, meaning })) }
+}
+
+const file = (letter: string): [string, string] => [letter, 'Destination file']
+const rank = (number: string): [string, string] => [number, 'Destination rank']
+const whiteE4 = positionFromFen(startingPosition).legal.find(move => move.uci === 'e2e4')!.after
+
 export const algebraic: SectionLesson = {
   title: 'Algebraic Notation',
   sections: [
-    section('Coordinates and pawn moves', startingPosition, 'e2e4', 'Files run a–h from White’s left, ranks 1–8 from White’s side. A square combines file and rank. A pawn move records its destination alone: e4.', 'The move table records 1. e4.', marks('e2','e4')),
-    section('Piece identifiers', startingPosition, 'g1f3', 'K = king, Q = queen, R = rook, B = bishop, N = knight. A pawn has no letter. Nf3 identifies a knight arriving at f3.', 'The move history records Nf3.', marks('g1','f3')),
-    section('Captures', capturePiece, 'd1d5', 'Use x for a capture. Rxd5 means a rook captures on d5.', 'Read the SAN in move history.', marks('d1','d5','red')),
-    section('Pawn captures', capture, 'e5d6', 'A pawn capture begins with its origin file, then x, then the destination: exd6.', 'The pawn from the e-file captured on d6.', marks('e5','d6','red')),
-    section('Check and mate', mate, 'g6g7', 'A plus sign (+) means check. A hash (#) means checkmate. Qg7# ends this game.', 'The suffix # signals mate.'),
-    section('Check suffix', check, 'a1a8', 'Ra8+ checks along the eighth rank. The plus sign is generated from the resulting position.', 'Black must answer check.'),
-    section('Castle kingside', castles, 'e1g1', 'Write O-O using capital letter O for kingside castling.', 'The table shows O-O.'),
-    section('Castle queenside', castles, 'e1c1', 'O-O-O means queenside castling.', 'Both pieces move in one turn.'),
-    section('Promotion', promotion, 'a7a8q', 'a8=Q+ means promotion to a queen with check. Use =R, =B or =N for other choices.', 'SAN records the promotion piece and check.'),
-    section('File disambiguation', knights, 'b1d2', 'Both knights can reach d2. Nbd2 identifies the knight from the b-file. SAN needs disambiguation only when another legal move of that piece type reaches the same square.', 'The origin file resolves the ambiguity.'),
-    section('Rank disambiguation', rooks, 'a1a2', 'Both rooks are on the a-file and can reach a2. R1a2 distinguishes the rook from rank 1. Sometimes both file and rank are required.', 'The origin rank resolves the ambiguity.'),
-    section('Move numbers and annotations', startingPosition, 'd2d4', 'Move 1 begins with White; 1... denotes Black’s reply. Traditional commentary uses ! for a strong move, !! for an exceptional move, ? for a mistake, ?? for a serious mistake, !? for an interesting move and ?! for a dubious one. These judgments are separate from SAN.', 'The move history numbers both players’ moves.'),
+    reference(section('Coordinates and pawn moves', startingPosition, 'e2e4', 'Files run a–h from White’s left and ranks run 1–8. A pawn move records its destination alone.', 'The move table records 1. e4.', marks('e2','e4')),
+      { examples: [breakdown('e4', file('e'), rank('4'))] }),
+    reference(section('Piece identifiers', startingPosition, 'g1f3', 'Read the piece letter followed by its destination. Pawns have no piece letter.', 'The move history records Nf3.', marks('g1','f3')),
+      { pieces: true, examples: [breakdown('Nf3', ['N', 'Knight'], file('f'), rank('3'))] }),
+    reference(section('Captures', capturePiece, 'd1d5', 'The x indicates a capture.', 'Read the SAN in move history.', marks('d1','d5','red')),
+      { examples: [breakdown('Rxd5', ['R', 'Rook'], ['x', 'Capture'], file('d'), rank('5'))] }),
+    reference(section('Pawn captures', capture, 'e5d6', 'For a pawn capture, add its origin file before x.', 'The pawn from the e-file captured on d6.', marks('e5','d6','red')),
+      { examples: [breakdown('exd6', ['e', 'Origin file'], ['x', 'Capture'], file('d'), rank('6'))] }),
+    reference(section('Check and mate', mate, 'g6g7', 'A hash (#) indicates checkmate. A plus sign (+) indicates check.', 'The suffix # signals mate.'),
+      { examples: [breakdown('Qg7#', ['Q', 'Queen'], file('g'), rank('7'), ['#', 'Checkmate'])] }),
+    reference(section('Check suffix', check, 'a1a8', 'Ra8+ checks along the eighth rank. The plus sign is generated from the resulting position.', 'Black must answer check.'),
+      { examples: [breakdown('Ra8+', ['R', 'Rook'], file('a'), rank('8'), ['+', 'Check'])] }),
+    reference(section('Castle kingside', castles, 'e1g1', 'Use the capital letter O for castling.', 'The table shows O-O.'),
+      { examples: [breakdown('O-O', ['O-O', 'Kingside castling'])] }),
+    reference(section('Castle queenside', castles, 'e1c1', 'Queenside castling has three capital O letters.', 'Both pieces move in one turn.'),
+      { examples: [breakdown('O-O-O', ['O-O-O', 'Queenside castling'])] }),
+    reference(section('Promotion', promotion, 'a7a8q', 'Use = followed by the new piece letter. The check suffix follows promotion.', 'SAN records the promotion piece and check.'),
+      { examples: [breakdown('a8=Q+', file('a'), rank('8'), ['=Q', 'Promote to queen'], ['+', 'Check'])] }),
+    reference(section('File disambiguation', knights, 'b1d2', 'Both knights can legally reach d2. Add the origin file to distinguish the moving knight.', 'The origin file resolves the ambiguity.'),
+      { examples: [breakdown('Nbd2', ['N', 'Knight'], ['b', 'Origin file'], file('d'), rank('2'))] }),
+    reference(section('Rank disambiguation', rooks, 'a1a2', 'Both rooks are on the a-file and can reach a2. Add the origin rank. Sometimes both file and rank are required.', 'The origin rank resolves the ambiguity.'),
+      { examples: [breakdown('R1a2', ['R', 'Rook'], ['1', 'Origin rank'], file('a'), rank('2'))] }),
+    reference(section('Move numbering', startingPosition, 'd2d4', 'A move number begins with White. Use three dots when recording a Black move without its preceding White move.', 'The move history numbers both players’ moves.'),
+      { examples: [breakdown('1. d4', ['1.', 'White’s first move'], file('d'), rank('4')), breakdown('1... d5', ['1...', 'Black’s first move'], file('d'), rank('5'))] }),
   ],
   exercises: [
     identify(startingPosition, 'e2e4', ['Pe4','e4','e2-e4']),
@@ -44,6 +71,6 @@ export const algebraic: SectionLesson = {
     identify(promotion, 'a7a8q', ['a8Q','a8=Q+','Qa8']),
     identify(knights, 'b1d2', ['Nd2','Nbd2','N1d2']),
     identify(rooks, 'a1a2', ['Ra2','Raa2','R1a2']),
-    question(startingPosition, 'Which traditional symbol indicates a serious mistake?', ['!!','??','!?'], '??', 'Double question marks indicate a serious mistake.'),
+    { ...question(whiteE4, 'Black replies e7 to e5. How is the first Black move numbered when written separately?', ['1... e5','2. e5','1. e5'], '1... e5', 'Three dots after the number indicate Black’s move.'), annotations: marks('e7','e5') },
   ],
 }
