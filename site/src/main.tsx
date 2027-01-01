@@ -130,7 +130,7 @@ function App() {
             : <a key={item.id} href={'#' + item.id}>{item.title}<Icon name="chevron" /></a>)}
         </div>
         {topic.children ? <Overview topic={topic} /> : lesson
-          ? <LessonPage key={topic.id} lesson={lesson} portrait={topic.id} appearance={preferences.appearance} /> : <Preview topic={topic} />}
+          ? <LessonPage key={topic.id} lesson={lesson} lessonId={topic.id} portrait={topic.id} appearance={preferences.appearance} /> : <Preview topic={topic} />}
         <footer><a href="https://github.com/mdaugherty112/ChessNerd">GitHub</a>
           <a href="./notices.txt">Third-party notices</a></footer>
       </main>
