@@ -181,3 +181,7 @@
 }
 
 @media (min-width: 1400px) { .evaluation-list { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
+
+.history .history-position { padding: 0 14px 11px; text-align: left; font-size: 12px; }
+.history button[data-future=true] { color: var(--muted); border: 1px dashed var(--rule); }
+.workspace:has(.chessboard[data-motion=moving]) .history-position::after { content: " · animating"; }
