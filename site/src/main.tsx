@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { Icon, Landscape, Piece } from './Artwork'
 import { library, movement, pathFor, type Topic } from './library'
 import './style.css'
-import { TerminologyPage } from './training/TerminologyPage'
+import { MasteryPage } from './training/MasteryPage'
 import { GlossaryPage } from './glossary/GlossaryPage'
 import { EvaluationPage } from './pages/EvaluationPage'
 import { LessonPage } from './pages/LessonPage'
@@ -156,7 +156,7 @@ function App() {
           {path.map(item => item === topic ? <span key={item.id}>{item.title}</span>
             : <a key={item.id} href={'#' + item.id}>{item.title}<Icon name="chevron" /></a>)}
         </div>
-        {topic.id === 'terminology-training' ? <TerminologyPage appearance={preferences.appearance} /> : topic.id === 'glossary' || topic.id.startsWith('glossary-') ? <GlossaryPage key={topic.id} id={topic.id.slice(9)} appearance={preferences.appearance} /> : topic.id === 'move-symbols' ? <EvaluationPage key={topic.id + ':' + progressGeneration} appearance={preferences.appearance} progress={learningProgress} onProgress={updateLearning} /> : topic.children ? <Overview topic={topic} /> : lesson
+        {topic.id === 'terminology-training' ? <MasteryPage appearance={preferences.appearance} /> : topic.id === 'glossary' || topic.id.startsWith('glossary-') ? <GlossaryPage key={topic.id} id={topic.id.slice(9)} appearance={preferences.appearance} /> : topic.id === 'move-symbols' ? <EvaluationPage key={topic.id + ':' + progressGeneration} appearance={preferences.appearance} progress={learningProgress} onProgress={updateLearning} /> : topic.children ? <Overview topic={topic} /> : lesson
           ? <LessonPage key={topic.id + ':' + progressGeneration} lesson={lesson} lessonId={topic.id} portrait={topic.id}
             appearance={preferences.appearance} progress={learningProgress} onProgress={updateLearning} /> : <Preview topic={topic} />}
         <footer><a href="https://github.com/mdaugherty112/ChessNerd">GitHub</a>
