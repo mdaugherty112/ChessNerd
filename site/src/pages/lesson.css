@@ -123,6 +123,21 @@
 .course-navigation a span { color: var(--muted); font-size: 12px; }
 .course-navigation a strong { font-size: 14px; }
 .course-navigation a:focus-visible { outline-offset: 2px; }
+.course-progress {
+  margin-top: 12px;
+  padding: 14px 18px;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--paper);
+}
+.course-progress h2 { margin: 0 0 10px; font-size: 15px; }
+.course-progress-row { display: grid; grid-template-columns: 70px minmax(0, 1fr) 34px; align-items: center; gap: 10px; }
+.course-progress-row + .course-progress-row { margin-top: 8px; }
+.course-progress-row > span { color: var(--muted); font-size: 13px; }
+.course-progress-row > div { display: grid; gap: 4px; }
+.course-progress-row i { height: 7px; border-radius: 5px; background: var(--rule); transition: background var(--lesson-duration, 0ms) ease-out; }
+.course-progress-row i.complete { background: var(--accent); }
+.course-progress-row strong { text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; }
 .history { overflow: hidden; }
 .history h2 { font-size: 18px; margin: 15px 20px; }
 .history div { position: relative; overflow-y: auto; max-height: 220px; }

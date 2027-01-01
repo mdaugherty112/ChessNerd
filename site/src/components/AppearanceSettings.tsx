@@ -9,7 +9,7 @@ import { ChessPiece } from './board/ChessPiece'
 import { pieceCollections } from './board/pieceCollections'
 import './appearance.css'
 
-const tabs = ['Boards', 'Pieces', 'Annotations', 'Animation', 'Presets'] as const
+const tabs = ['Boards', 'Pieces', 'Annotations', 'Animation', 'Presets', 'Learning'] as const
 type Tab = typeof tabs[number]
 const sample = play(play(start(startingPosition), 'e2e4'), 'd7d5')
 const sampleBefore = seek(sample, 1)
@@ -33,10 +33,11 @@ function exportPreferences(preferences: Preferences, parent: HTMLElement) {
   window.setTimeout(() => { link.remove(); URL.revokeObjectURL(url) }, 30000)
 }
 
-export function AppearanceSettings({ preferences, onSave, onClose }: {
+export function AppearanceSettings({ preferences, onSave, onClose, onResetLearningProgress }: {
   preferences: Preferences
   onSave: (next: Preferences) => void
   onClose: () => void
+  onResetLearningProgress: () => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [draft, setDraft] = useState(() => structuredClone(preferences))
@@ -286,6 +287,16 @@ export function AppearanceSettings({ preferences, onSave, onClose }: {
             <p className="appearance-note">Export saved settings or import a JSON file into this draft. Saving an import replaces your saved presets.</p>
             <button className="settings-secondary transfer" onClick={() => exportPreferences(preferences, dialog.current!)}>Export saved preferences</button>
             <label className="import-label">Import preferences<input type="file" accept=".json,application/json" onChange={importFile} /></label>
+          </>}
+          {tab === 'Learning' && <>
+            <h3>Learning progress</h3>
+            <p className="appearance-note">Course and lesson completion is saved in this browser, separately from your appearance settings.</p>
+            <button className="settings-secondary" onClick={() => {
+              if (window.confirm('Reset all saved learning progress? This cannot be undone.')) {
+                onResetLearningProgress()
+                setMessage('Learning progress reset.')
+              }
+            }}>Reset Learning Progress</button>
           </>}
         </section>
       </div>

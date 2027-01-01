@@ -1,18 +1,21 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { Icon, Piece } from '../Artwork'
 import { Chessboard } from '../components/board/Chessboard'
 import { MoveHistory } from '../components/MoveHistory'
 import { PlaybackControls } from '../components/PlaybackControls'
 import { CompletionPanel } from '../components/CompletionPanel'
+import { CourseProgress } from '../components/CourseProgress'
 import { coursePosition } from '../courses'
 import { advance, attempt, begin, jump, learnView, nextExercise, previous, practiceView, resetBoard,
   retryExercise, type Lesson } from '../lessons/lesson'
 import type { Appearance } from '../appearance'
 import { useAnimationDuration } from '../useAnimationDuration'
+import type { LearningProgress, ProgressUpdate } from '../learningProgress'
 import './lesson.css'
 
-export function LessonPage({ lesson, lessonId, portrait, appearance }: {
-  lesson: Lesson, lessonId: string, portrait: string, appearance: Appearance
+export function LessonPage({ lesson, lessonId, portrait, appearance, progress, onProgress }: {
+  lesson: Lesson, lessonId: string, portrait: string, appearance: Appearance, progress: LearningProgress,
+  onProgress: (courseId: string, lessonId: string, update: ProgressUpdate) => void
 }) {
   const [state, setState] = useState(() => begin(lesson, 'learn'))
   const playArea = useRef<HTMLDivElement>(null)
@@ -50,6 +53,13 @@ export function LessonPage({ lesson, lessonId, portrait, appearance }: {
   const course = coursePosition(lessonId)!
   const previousLesson = course.course.lessons[course.index - 1]
   const nextLesson = course.course.lessons[course.index + 1]
+  useEffect(() => {
+    onProgress(course.course.id, lessonId, { started: true })
+  }, [course.course.id, lessonId, state.mode, onProgress])
+  useEffect(() => {
+    if (state.mode === 'learn' && learn?.complete) onProgress(course.course.id, lessonId, { learnComplete: true })
+    if (state.mode === 'practice' && practice?.complete) onProgress(course.course.id, lessonId, { practiceComplete: true })
+  }, [course.course.id, lessonId, state, learn?.complete, practice?.complete, onProgress])
 
   const scope = state.mode + ':' + (state.mode === 'learn' ? state.section : state.exercise) + ':' + resetCount
   const copyKey = JSON.stringify([scope, cursor, learn?.frame?.title, learn?.frame?.text, last?.san,
@@ -181,6 +191,7 @@ export function LessonPage({ lesson, lessonId, portrait, appearance }: {
         </a>}
       </div>
     </nav>
+    <CourseProgress course={course.course} progress={progress} />
   </article>
 }
 
