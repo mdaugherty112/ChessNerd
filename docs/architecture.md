@@ -37,6 +37,16 @@ Introductory movement explanations can supply a read-only diagram with an explic
 
 The lesson controller owns mode-specific state and validation. The board reports moves and illegal attempts without knowing the objective or piece lesson. Future training modes can reuse the session and annotations with their own progression rules.
 
+## Course progression
+
+`site/src/courses.ts` is the ordering and summary registry for implemented courses. Piece Movement currently contains the six implemented piece lessons in course order. Lesson navigation and completion actions read this registry, so preview-only topics never become lesson destinations. New courses can add their own IDs, titles and lesson references without adding ordering logic to piece lessons.
+
+`site/src/learningProgress.ts` stores version 1 completion records under `chessnerd.learning-progress`, independently of appearance preferences. Records use stable `course-id/lesson-id` keys and keep Learn and Practice completion separate. Visiting a lesson marks it in progress. Completion updates are idempotent. Missing or malformed data falls back to an empty record, and the Settings dialog can clear all learning records after confirmation.
+
+Practice exercise progress remains transient session state. Reset Board restores the active exercise position while retaining that session's completed exercise indexes. Retry Exercise clears the active attempt, hint and feedback without removing earned session progress. Restart Practice confirms before clearing the current session. Persistent lesson completion remains intact when practice is restarted.
+
+The navigation tree shows four accessible states: not started, in progress, Learn complete, and Learn plus Practice complete. A practice-only completion remains in progress with an explicit accessible Practice-complete suffix. Course progress summarizes Learn and Practice independently across the course lesson list. Progress status persists, but the current board, hints and in-progress exercise cursor are not resumed after a browser restart. Progress is local to the current browser and is not synchronized between devices.
+
 ## Future work
 
 The [roadmap](roadmap.md) includes manual drawings, Challenge and more original lessons. Green marks useful squares, yellow marks the last move, and red marks danger. Pair visual relationships with text. Keep manual drawings independent of lesson hints.

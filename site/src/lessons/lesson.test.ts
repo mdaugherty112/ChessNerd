@@ -1,6 +1,8 @@
 import { assert, expect, test } from 'vitest'
 import { pawn } from './fundamentals/pawn'
-import { advance, attempt, begin, jump, learnView, previous, type Lesson } from './lesson'
+import { knight } from './fundamentals/knight'
+import { advance, attempt, begin, jump, learnView, nextExercise, previous, practiceView, resetBoard,
+  retryExercise, type Lesson } from './lesson'
 
 test('two explanations share the d5 position and the capture clears both', () => {
   const initial = begin(pawn, 'learn')
@@ -38,6 +40,45 @@ test('Practice checks legality and objective before changing the position', () =
   expect(end.session.moves.map(m => m.san)).toEqual(['e4', 'd5', 'exd5'])
   expect(attempt(pawn, end, 'g8f6')).toBe(end)
   expect(begin(pawn, 'practice')).toEqual(initial)
+})
+
+test('board reset preserves session progress and retry clears the exercise without double-counting it', () => {
+  const initial = begin(knight, 'practice')
+  assert(initial.mode === 'practice')
+  const hinted = { ...initial, hint: true, feedback: 'unexpected' as const }
+  const reset = resetBoard(knight, hinted)
+  assert(reset.mode === 'practice')
+  expect(reset.session.position.fen).toBe(knight.exercises[0].startingFen)
+  expect(reset).toMatchObject({ hint: true, feedback: undefined, completedExercises: [] })
+
+  const solved = attempt(knight, initial, 'e5c6')
+  assert(solved.mode === 'practice')
+  expect(solved.completedExercises).toEqual([0])
+  const retried = retryExercise(knight, { ...solved, hint: true })
+  expect(retried.session.position.fen).toBe(knight.exercises[0].startingFen)
+  expect(retried).toMatchObject({ hint: false, feedback: undefined, completedExercises: [0] })
+  expect(practiceView(knight, retried)).toMatchObject({ progress: 1, solved: false, complete: false })
+
+  const solvedAgain = attempt(knight, retried, 'e5g6')
+  assert(solvedAgain.mode === 'practice')
+  expect(solvedAgain.completedExercises).toEqual([0])
+  const next = nextExercise(knight, solvedAgain)
+  expect(next.exercise).toBe(1)
+  expect(next.completedExercises).toEqual([0])
+  expect(practiceView(knight, next).progress).toBe(1)
+  expect(begin(knight, 'practice')).toMatchObject({ mode: 'practice', exercise: 0, completedExercises: [] })
+})
+
+test('a successful final move completes the continuous Pawn practice exactly once', () => {
+  let state = begin(pawn, 'practice')
+  assert(state.mode === 'practice')
+  for (const move of ['e2e4', 'd7d5', 'e4d5']) {
+    state = attempt(pawn, state, move)
+    assert(state.mode === 'practice')
+  }
+  expect(state.completedExercises).toEqual([0, 1, 2])
+  expect(practiceView(pawn, state)).toMatchObject({ complete: true, progress: 3, total: 3 })
+  expect(attempt(pawn, state, 'g8f6')).toBe(state)
 })
 
 test('a lesson can start on Black’s turn and require a specific promotion', () => {
